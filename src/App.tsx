@@ -3,6 +3,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
 import { queryClient } from './api/queryClient';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { WelcomePage } from './pages/WelcomePage';
 import { ConnectPage } from './pages/onboarding/ConnectPage';
 import { FoldersPage } from './pages/onboarding/FoldersPage';
@@ -10,6 +11,7 @@ import { HomePage } from './pages/HomePage';
 import { AuthCallbackPage } from './pages/AuthCallbackPage';
 import { TermsPage } from './pages/TermsPage';
 import { PrivacyPage } from './pages/PrivacyPage';
+import { NotFoundPage } from './pages/NotFoundPage';
 import { DevGallery } from './pages/DevGallery';
 
 function RootRoute() {
@@ -55,43 +57,45 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 
 export default function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <BrowserRouter>
-          <Routes>
-            <Route path="/" element={<RootRoute />} />
-            <Route path="/auth/callback" element={<AuthCallbackPage />} />
-            <Route
-              path="/welcome/connect"
-              element={
-                <ProtectedRoute>
-                  <ConnectPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/welcome/folders"
-              element={
-                <ProtectedRoute>
-                  <FoldersPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/app"
-              element={
-                <ProtectedRoute>
-                  <HomePage />
-                </ProtectedRoute>
-              }
-            />
-            <Route path="/terms" element={<TermsPage />} />
-            <Route path="/privacy" element={<PrivacyPage />} />
-            <Route path="/dev/components" element={<DevGallery />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </BrowserRouter>
-      </AuthProvider>
-    </QueryClientProvider>
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <BrowserRouter>
+            <Routes>
+              <Route path="/" element={<RootRoute />} />
+              <Route path="/auth/callback" element={<AuthCallbackPage />} />
+              <Route
+                path="/welcome/connect"
+                element={
+                  <ProtectedRoute>
+                    <ConnectPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/welcome/folders"
+                element={
+                  <ProtectedRoute>
+                    <FoldersPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/app"
+                element={
+                  <ProtectedRoute>
+                    <HomePage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route path="/terms" element={<TermsPage />} />
+              <Route path="/privacy" element={<PrivacyPage />} />
+              <Route path="/dev/components" element={<DevGallery />} />
+              <Route path="*" element={<NotFoundPage />} />
+            </Routes>
+          </BrowserRouter>
+        </AuthProvider>
+      </QueryClientProvider>
+    </ErrorBoundary>
   );
 }

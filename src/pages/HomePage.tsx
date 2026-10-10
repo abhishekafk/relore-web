@@ -16,6 +16,8 @@ import { NewCollectionDialog } from '../components/collection/NewCollectionDialo
 import { ManageCollectionsLayer } from '../components/collection/ManageCollectionsLayer';
 import { SearchResultsView } from '../components/search/SearchResultsView';
 import { AskLayer } from '../components/ask/AskLayer';
+import { ProfileSettingsLayer } from '../components/profile/ProfileSettingsLayer';
+import { MobileBottomBar } from '../components/ui/MobileBottomBar';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../api/client';
 import { copy } from '../copy/en';
@@ -37,6 +39,7 @@ export function HomePage() {
   const searchQuery = searchParams.get('q') || '';
   const isAskOpen = searchParams.get('ask') === '1';
   const askInitialQuery = searchParams.get('ask_q');
+  const isSettingsOpen = searchParams.get('settings') === '1' || searchParams.get('profile') === '1';
 
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [isSessionExpired, setIsSessionExpired] = useState(false);
@@ -60,10 +63,15 @@ export function HomePage() {
       }
 
       if (e.key === 'Escape') {
-        if (isAskOpen || activeSaveId || isAddOpen || isNewOpen || isCollectionsOpen || searchQuery) {
+        if (isAskOpen || activeSaveId || isAddOpen || isNewOpen || isCollectionsOpen || isSettingsOpen || searchQuery) {
           e.preventDefault();
           setSearchParams((prev) => {
             const next = new URLSearchParams(prev);
+            if (isSettingsOpen) {
+              next.delete('settings');
+              next.delete('profile');
+              return next;
+            }
             if (isAskOpen) {
               next.delete('ask');
               next.delete('ask_q');
@@ -96,7 +104,7 @@ export function HomePage() {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isAskOpen, activeSaveId, isAddOpen, isNewOpen, isCollectionsOpen, searchQuery, setSearchParams]);
+  }, [isAskOpen, activeSaveId, isAddOpen, isNewOpen, isCollectionsOpen, isSettingsOpen, searchQuery, setSearchParams]);
 
   // Infinite Vault Items Query
   const {
@@ -332,6 +340,23 @@ export function HomePage() {
     });
   };
 
+  const handleOpenSettings = () => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set('settings', '1');
+      return next;
+    });
+  };
+
+  const handleCloseSettings = () => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete('settings');
+      next.delete('profile');
+      return next;
+    });
+  };
+
   // Inbox count: saves with 0 collections
   const inboxCount = items.filter((i) => i.collections.length === 0).length;
 
@@ -389,9 +414,9 @@ export function HomePage() {
 
           <button
             type="button"
-            onClick={signOut}
-            title="Sign out"
-            aria-label="Profile and sign out"
+            onClick={handleOpenSettings}
+            title="Profile and settings"
+            aria-label="Open profile and settings"
             className="cursor-pointer focus-ring rounded-full"
           >
             <Avatar name={firstName} size="md" />
@@ -597,17 +622,25 @@ export function HomePage() {
         )}
       </main>
 
-      {/* Floating Action Button (FAB): Add Link */}
-      <div className="fixed bottom-6 right-6 z-30">
-        <button
-          type="button"
-          onClick={handleOpenAddLink}
-          aria-label="Add save by link"
-          className="w-14 h-14 rounded-full bg-accent text-white border-2 border-ink flex items-center justify-center sticker-shadow shadow-lg hover:scale-105 active:scale-95 transition-all cursor-pointer focus-ring"
-        >
-          <Plus className="w-7 h-7" />
-        </button>
-      </div>
+      {/* Mobile Floating Pill Navigation */}
+      <MobileBottomBar
+        activeTab={
+          isAskOpen
+            ? 'ask'
+            : isCollectionsOpen
+            ? 'collections'
+            : isSettingsOpen
+            ? 'profile'
+            : 'home'
+        }
+        onHome={() => {
+          setSearchParams(new URLSearchParams());
+        }}
+        onAsk={() => handleOpenAsk()}
+        onAdd={handleOpenAddLink}
+        onCollections={handleOpenManageCollections}
+        onProfile={handleOpenSettings}
+      />
 
       {/* Reel Detail Slide-Over Layer (?save=<id>) */}
       {activeSaveId && (
@@ -658,6 +691,13 @@ export function HomePage() {
         onClose={handleCloseAsk}
         onOpenSaveDetail={handleOpenSaveDetail}
         onSuccessAction={(msg) => setToastMessage(msg)}
+      />
+
+      {/* Profile & Settings Layer (?settings=1) */}
+      <ProfileSettingsLayer
+        isOpen={isSettingsOpen}
+        onClose={handleCloseSettings}
+        onToast={(msg) => setToastMessage(msg)}
       />
 
       {/* Toast Notification */}

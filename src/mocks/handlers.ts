@@ -18,20 +18,19 @@ export const handlers = [
 
   // Account Linking
   http.get('*/account/linked-instagram-accounts', () => {
-    // If account was linked in this session
-    const isLinked = typeof window !== 'undefined' && sessionStorage.getItem('relore_mock_linked') === 'true';
-    if (isLinked) {
-      return HttpResponse.json({
-        accounts: [
-          {
-            id: 'acc-mock-1',
-            instagram_username: 'abhi_reels',
-            linked_at: new Date().toISOString(),
-          },
-        ],
-      });
+    const isUnlinked = typeof window !== 'undefined' && sessionStorage.getItem('relore_mock_unlinked') === 'true';
+    if (isUnlinked) {
+      return HttpResponse.json({ accounts: [] });
     }
-    return HttpResponse.json({ accounts: [] });
+    return HttpResponse.json({
+      accounts: [
+        {
+          id: 'acc-mock-1',
+          instagram_username: 'abhi_reels',
+          linked_at: '2026-10-01T12:00:00.000Z',
+        },
+      ],
+    });
   }),
 
   http.post('*/account/generate-linking-code', () => {
@@ -50,6 +49,7 @@ export const handlers = [
       return HttpResponse.json({ error: 'This code has expired. Ask for a new one.' }, { status: 400 });
     }
     if (typeof window !== 'undefined') {
+      sessionStorage.removeItem('relore_mock_unlinked');
       sessionStorage.setItem('relore_mock_linked', 'true');
     }
     return HttpResponse.json({
@@ -60,6 +60,9 @@ export const handlers = [
   }),
 
   http.delete('*/account/linked-instagram-accounts/:id', () => {
+    if (typeof window !== 'undefined') {
+      sessionStorage.setItem('relore_mock_unlinked', 'true');
+    }
     return HttpResponse.json({
       success: true,
       message: 'Account unlinked',
@@ -67,6 +70,10 @@ export const handlers = [
   }),
 
   http.delete('*/account', () => {
+    if (typeof window !== 'undefined') {
+      sessionStorage.clear();
+      localStorage.removeItem('relore_mock_user');
+    }
     return HttpResponse.json({
       success: true,
       message: 'Account and associated personal lore successfully deleted',

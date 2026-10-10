@@ -42,7 +42,7 @@ export function PrivacyPage() {
 
           <h2 className="font-fraunces text-xl font-bold text-ink">5. Contact us</h2>
           <p>
-            If you have questions about your privacy or data handling practices at Relore, reach out to us at <span className="font-mono text-accent">privacy@relore.ai</span>.
+            If you have questions about your privacy or data handling practices at Relore, reach out to us at <span className="font-mono text-[#9A3412] font-bold">privacy@relore.ai</span>.
           </p>
         </section>
       </main>

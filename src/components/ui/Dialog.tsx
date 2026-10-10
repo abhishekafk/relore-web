@@ -11,6 +11,7 @@ interface DialogProps {
   onConfirm?: () => void;
   isDestructive?: boolean;
   isLoading?: boolean;
+  isConfirmDisabled?: boolean;
   children?: React.ReactNode;
 }
 
@@ -24,6 +25,7 @@ export function Dialog({
   onConfirm,
   isDestructive = false,
   isLoading = false,
+  isConfirmDisabled = false,
   children,
 }: DialogProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -73,6 +75,7 @@ export function Dialog({
               variant={isDestructive ? 'danger' : 'primary'}
               onClick={onConfirm}
               isLoading={isLoading}
+              disabled={isLoading || isConfirmDisabled}
             >
               {confirmText}
             </Button>
