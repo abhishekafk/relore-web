@@ -1,18 +1,89 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClientProvider } from '@tanstack/react-query';
+import { Loader2 } from 'lucide-react';
 import { queryClient } from './api/queryClient';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import { WelcomePage } from './pages/WelcomePage';
+import { ConnectPage } from './pages/onboarding/ConnectPage';
+import { FoldersPage } from './pages/onboarding/FoldersPage';
+import { HomePage } from './pages/HomePage';
+import { AuthCallbackPage } from './pages/AuthCallbackPage';
+import { TermsPage } from './pages/TermsPage';
+import { PrivacyPage } from './pages/PrivacyPage';
 import { DevGallery } from './pages/DevGallery';
+
+function RootRoute() {
+  const { isAuthenticated, isLoading, user } = useAuth();
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-canvas text-ink flex items-center justify-center">
+        <Loader2 className="w-8 h-8 text-accent animate-spin" />
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return <WelcomePage />;
+  }
+
+  // If authenticated but not finished onboarding, direct to connect
+  if (user?.user_metadata?.onboarded !== true) {
+    return <Navigate to="/welcome/connect" replace />;
+  }
+
+  return <HomePage />;
+}
+
+function ProtectedRoute({ children }: { children: React.ReactNode }) {
+  const { isAuthenticated, isLoading } = useAuth();
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-canvas text-ink flex items-center justify-center">
+        <Loader2 className="w-8 h-8 text-accent animate-spin" />
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return <Navigate to="/" replace />;
+  }
+
+  return <>{children}</>;
+}
 
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <Routes>
-          <Route path="/dev/components" element={<DevGallery />} />
-          <Route path="/" element={<DevGallery />} />
-          <Route path="*" element={<Navigate to="/dev/components" replace />} />
-        </Routes>
-      </BrowserRouter>
+      <AuthProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<RootRoute />} />
+            <Route path="/auth/callback" element={<AuthCallbackPage />} />
+            <Route
+              path="/welcome/connect"
+              element={
+                <ProtectedRoute>
+                  <ConnectPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/welcome/folders"
+              element={
+                <ProtectedRoute>
+                  <FoldersPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route path="/terms" element={<TermsPage />} />
+            <Route path="/privacy" element={<PrivacyPage />} />
+            <Route path="/dev/components" element={<DevGallery />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </BrowserRouter>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

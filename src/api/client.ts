@@ -13,10 +13,12 @@ import {
   SearchResponseSchema,
   ChatResponseSchema,
   RoutineResponseSchema,
+  LinkedAccountsResponseSchema,
   type HealthResponse,
   type GenerateLinkingCodeResponse,
   type RedeemLinkingCodeResponse,
   type GenericSuccessResponse,
+  type LinkedAccountsResponse,
   type VaultListResponse,
   type VaultDetailResponse,
   type ReelImportResponse,
@@ -168,6 +170,11 @@ export class ApiClient {
   }
 
   // 2. Account & Linking
+  async getLinkedAccounts(): Promise<LinkedAccountsResponse> {
+    const data = await this.request('/account/linked-instagram-accounts');
+    return LinkedAccountsResponseSchema.parse(data);
+  }
+
   async generateLinkingCode(): Promise<GenerateLinkingCodeResponse> {
     const data = await this.request('/account/generate-linking-code', { method: 'POST' });
     return GenerateLinkingCodeResponseSchema.parse(data);

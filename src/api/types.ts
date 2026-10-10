@@ -32,6 +32,19 @@ export const GenericSuccessResponseSchema = z.object({
 });
 export type GenericSuccessResponse = z.infer<typeof GenericSuccessResponseSchema>;
 
+export const LinkedAccountSchema = z.object({
+  id: z.string(),
+  instagram_user_id: z.string().optional(),
+  instagram_username: z.string(),
+  linked_at: z.string().optional(),
+});
+export type LinkedAccount = z.infer<typeof LinkedAccountSchema>;
+
+export const LinkedAccountsResponseSchema = z.object({
+  accounts: z.array(LinkedAccountSchema),
+});
+export type LinkedAccountsResponse = z.infer<typeof LinkedAccountsResponseSchema>;
+
 // ============================================================================
 // Vault & Saved Reels
 // ============================================================================

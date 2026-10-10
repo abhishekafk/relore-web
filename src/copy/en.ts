@@ -1,4 +1,4 @@
-﻿export const copy = {
+export const copy = {
   brand: {
     name: 'relore',
     sparkle: '✦',
@@ -15,9 +15,21 @@
     openInstagram: 'Open Instagram',
     waitingForDm: 'Waiting for your message...',
     connectedSuccess: 'Connected!',
-    step2Title: 'Your collections',
-    step2Subtitle: 'We sort your saves into clean folders automatically.',
+    alreadySentPrompt: 'Already sent a reel? Enter the code the bot gave you',
+    redeemButton: 'Redeem code',
+    redeemSuccess: (count: number) => `Linked! Swept ${count} save${count === 1 ? '' : 's'} into your lore ✦`,
+    step2Title: 'Starter folders',
+    step2Subtitle: 'Choose personal folders to organize your saves by intent.',
+    topicsNotice: 'Topics like Hair, Food and Fitness are already set up.',
+    makeYourOwn: 'Make your own',
+    skipForNow: 'Skip for now',
     continueToHome: 'Go to your lore',
+    presets: [
+      { name: 'Recreate someday', description: 'Things I want to remake or try myself' },
+      { name: 'Inspo', description: 'Looks, styles, and creative ideas' },
+      { name: 'Try this week', description: 'Workouts, recipes, and weekly habits' },
+      { name: 'For later', description: 'Just saving for now' },
+    ],
   },
   home: {
     greeting: (name: string) => `Hi, ${name}`,

@@ -14,3 +14,5 @@ All intentional deviations from design boards (`board-a-onboarding.png`, `board-
 | 8 | Direct unconfirmed deletion/unlinking | Modal confirmation dialogs for remove-save, unlink, and delete-account | Prevents catastrophic accidental data loss on mobile touch screens. | 6.1 item 8 |
 | 9 | Ask bar without explicit Ask affordance | Visible "✦ Ask" pill button alongside search input; Enter triggers Search | Disambiguates hybrid semantic query vs full-text keyword retrieval. | 6.1 item 9 |
 | 10 | Unsorted collection list | Horizontal tile row with 'Inbox' permanently pinned first | Unfiled saves must always be immediately accessible within 1 tap. | 6.1 item 10 |
+| 11 | Board black "Get started with Google ->" button | Official Google Identity branded button ("Continue with Google", multi-color G logo, white bg, ink border) | PRD Section 5.3 explicitly states Google's official sign-in branding guidelines win over the board. | 5.3, 1.1 |
+| 12 | Marketing navigation links (For creators, FAQs) | Streamlined single-action Welcome page with Terms & Privacy footer | Eliminates non-functional links, preserves high-conversion focus into onboarding. | 5.3 |

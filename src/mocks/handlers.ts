@@ -18,6 +18,23 @@ export const handlers = [
   }),
 
   // Account Linking
+  http.get('*/account/linked-instagram-accounts', () => {
+    // If account was linked in this session
+    const isLinked = typeof window !== 'undefined' && sessionStorage.getItem('relore_mock_linked') === 'true';
+    if (isLinked) {
+      return HttpResponse.json({
+        accounts: [
+          {
+            id: 'acc-mock-1',
+            instagram_username: 'abhi_reels',
+            linked_at: new Date().toISOString(),
+          },
+        ],
+      });
+    }
+    return HttpResponse.json({ accounts: [] });
+  }),
+
   http.post('*/account/generate-linking-code', () => {
     return HttpResponse.json(
       {
@@ -33,9 +50,12 @@ export const handlers = [
     if (body?.code === 'EXPIRED') {
       return HttpResponse.json({ error: 'This code has expired. Ask for a new one.' }, { status: 400 });
     }
+    if (typeof window !== 'undefined') {
+      sessionStorage.setItem('relore_mock_linked', 'true');
+    }
     return HttpResponse.json({
       success: true,
-      message: 'Account successfully linked to @creator_handle',
+      message: 'Account successfully linked to @abhi_reels',
       swept_reels_count: 2,
     });
   }),
@@ -61,6 +81,21 @@ export const handlers = [
     const collection = url.searchParams.get('collection');
     const page = parseInt(url.searchParams.get('page') || '1', 10);
     const limit = parseInt(url.searchParams.get('limit') || '20', 10);
+
+    if (
+      url.searchParams.get('empty') === 'true' ||
+      (typeof window !== 'undefined' && sessionStorage.getItem('relore_mock_empty_vault') === 'true')
+    ) {
+      return HttpResponse.json({
+        items: [],
+        pagination: {
+          page: 1,
+          limit: 20,
+          total: 0,
+          totalPages: 1,
+        },
+      });
+    }
 
     let filtered = [...mockVaultItems];
     if (category) {

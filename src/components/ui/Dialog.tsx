@@ -11,6 +11,7 @@ interface DialogProps {
   onConfirm?: () => void;
   isDestructive?: boolean;
   isLoading?: boolean;
+  children?: React.ReactNode;
 }
 
 export function Dialog({
@@ -23,6 +24,7 @@ export function Dialog({
   onConfirm,
   isDestructive = false,
   isLoading = false,
+  children,
 }: DialogProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
 
@@ -58,9 +60,10 @@ export function Dialog({
         <h3 id="dialog-title" className="font-fraunces text-2xl font-bold text-ink mb-2">
           {title}
         </h3>
-        <p className="font-sans text-sm text-ink-muted mb-6 leading-relaxed">
+        <p className="font-sans text-sm text-ink-muted mb-4 leading-relaxed">
           {description}
         </p>
+        {children && <div className="mb-6">{children}</div>}
         <div className="flex items-center justify-end gap-3">
           <Button variant="ghost" onClick={onClose} disabled={isLoading}>
             {cancelText}
