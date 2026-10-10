@@ -34,7 +34,7 @@ export function WelcomePage() {
       {/* Hero Section */}
       <main className="w-full max-w-3xl mx-auto px-6 py-4 sm:py-8 flex flex-col items-center text-center">
         {/* Illustrated Hero Art */}
-        <div className="relative mb-6 sm:mb-8 select-none">
+        <div className="relative mb-6 sm:mb-8 select-none hero-float transition-all duration-300">
           <div className="w-56 h-56 sm:w-64 sm:h-64 rounded-full bg-[#FFEAA7] border-3 border-ink flex items-center justify-center sticker-shadow overflow-hidden">
             <img
               src={heroImg}

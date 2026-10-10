@@ -13,6 +13,9 @@
 | react-router-dom | ^7.18.4 | Client-side routing and URL layer state | MIT |
 | zod | ^4.6.5 | Schema validation and API response parsing | MIT |
 | motion | ^14.1.0 | Shared-element transitions, layout animations | MIT |
+| @react-spring/web | ^10.1.2 | Spring physics for draggable sheets and numbers | MIT |
+| @use-gesture/react | ^10.3.1 | Touch, drag, and pinch gestures | MIT |
+| vite-plugin-pwa | ^2.0.0 | PWA manifest, service worker generation | MIT |
 | lucide-react | ^1.55.0 | Secondary UI functional icons | ISC |
 | clsx | ^2.1.1 | Utility for conditional class names | MIT |
 | tailwind-merge | ^3.7.0 | Utility to merge Tailwind classes | MIT |

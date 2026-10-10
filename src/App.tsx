@@ -11,8 +11,10 @@ import { HomePage } from './pages/HomePage';
 import { AuthCallbackPage } from './pages/AuthCallbackPage';
 import { TermsPage } from './pages/TermsPage';
 import { PrivacyPage } from './pages/PrivacyPage';
+import { SharePage } from './pages/SharePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { DevGallery } from './pages/DevGallery';
+import { ReloadPrompt } from './components/common/ReloadPrompt';
 
 function RootRoute() {
   const { isAuthenticated, isLoading, user } = useAuth();
@@ -90,9 +92,11 @@ export default function App() {
               />
               <Route path="/terms" element={<TermsPage />} />
               <Route path="/privacy" element={<PrivacyPage />} />
+              <Route path="/share" element={<SharePage />} />
               <Route path="/dev/components" element={<DevGallery />} />
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
+            <ReloadPrompt />
           </BrowserRouter>
         </AuthProvider>
       </QueryClientProvider>

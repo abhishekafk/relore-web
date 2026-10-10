@@ -83,6 +83,7 @@ export function HomePage() {
             }
             if (isAddOpen) {
               next.delete('add');
+              next.delete('url');
               return next;
             }
             if (isNewOpen) {
@@ -251,6 +252,7 @@ export function HomePage() {
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
       next.delete('add');
+      next.delete('url');
       return next;
     });
   };
@@ -386,41 +388,53 @@ export function HomePage() {
   return (
     <div className="min-h-screen bg-canvas text-ink selection:bg-accent selection:text-white pb-24">
       {/* Top Header */}
-      <header className="sticky top-0 z-30 bg-canvas/90 backdrop-blur-md border-b-2 border-ink px-4 sm:px-8 py-3 flex items-center justify-between gap-4">
+      <header className="sticky top-0 z-30 bg-canvas/90 backdrop-blur-md border-b-2 border-ink px-4 sm:px-8 py-3">
         <h1 className="sr-only">Relore - Personal Reel Vault & Lore</h1>
-        <Wordmark size="md" />
+        <div className="flex items-center justify-between gap-3">
+          <Wordmark size="md" />
 
-        {/* Global AskBar */}
-        <div className="flex-1 max-w-xl mx-auto">
+          {/* Desktop/Tablet Global AskBar */}
+          <div className="hidden sm:block flex-1 max-w-xl mx-auto">
+            <AskBar
+              defaultValue={searchQuery}
+              placeholder={copy.home.searchPlaceholder}
+              onSearch={handleSearch}
+              onAsk={handleOpenAsk}
+            />
+          </div>
+
+          {/* Profile & Actions */}
+          <div className="flex items-center gap-2 sm:gap-3">
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={handleOpenAddLink}
+              leftIcon={<Plus className="w-4 h-4" />}
+              className="hidden sm:inline-flex"
+            >
+              {copy.home.addSaveButton}
+            </Button>
+
+            <button
+              type="button"
+              onClick={handleOpenSettings}
+              title="Profile and settings"
+              aria-label="Open profile and settings"
+              className="cursor-pointer focus-ring rounded-full"
+            >
+              <Avatar name={firstName} size="md" />
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile AskBar on row 2 */}
+        <div className="sm:hidden mt-2.5">
           <AskBar
             defaultValue={searchQuery}
             placeholder={copy.home.searchPlaceholder}
             onSearch={handleSearch}
             onAsk={handleOpenAsk}
           />
-        </div>
-
-        {/* Profile & Actions */}
-        <div className="flex items-center gap-3">
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={handleOpenAddLink}
-            leftIcon={<Plus className="w-4 h-4" />}
-            className="hidden sm:inline-flex"
-          >
-            {copy.home.addSaveButton}
-          </Button>
-
-          <button
-            type="button"
-            onClick={handleOpenSettings}
-            title="Profile and settings"
-            aria-label="Open profile and settings"
-            className="cursor-pointer focus-ring rounded-full"
-          >
-            <Avatar name={firstName} size="md" />
-          </button>
         </div>
       </header>
 
@@ -660,6 +674,7 @@ export function HomePage() {
       {/* Add Link Dialog (?add=1) */}
       <AddLinkDialog
         isOpen={isAddOpen}
+        initialUrl={searchParams.get('url') || undefined}
         onClose={handleCloseAddLink}
         onSuccess={(msg) => setToastMessage(msg)}
       />

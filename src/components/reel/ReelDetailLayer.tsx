@@ -159,14 +159,14 @@ export function ReelDetailLayer({
       />
 
       {/* Layer Container: Desktop Right Slide-over & Mobile Bottom Sheet */}
-      <aside
+      <div
         className="fixed z-50 inset-y-0 right-0 w-full lg:max-w-xl bg-canvas border-l-2 border-ink shadow-2xl flex flex-col justify-between overflow-hidden animate-in slide-in-from-right duration-200"
         role="dialog"
         aria-modal="true"
         aria-label={entry?.title || 'Reel detail'}
       >
         {/* Layer Header */}
-        <header className="px-6 py-4 border-b-2 border-ink flex items-center justify-between bg-white shrink-0">
+        <div className="px-6 py-4 border-b-2 border-ink flex items-center justify-between bg-white shrink-0">
           <div className="flex items-center gap-2">
             <span className="font-fraunces font-bold text-lg text-ink">
               Save Detail
@@ -190,7 +190,7 @@ export function ReelDetailLayer({
           >
             <X className="w-5 h-5" />
           </button>
-        </header>
+        </div>
 
         {/* Scrollable Body */}
         <div className="flex-1 overflow-y-auto p-6 space-y-6">
@@ -289,9 +289,9 @@ export function ReelDetailLayer({
               {/* Summary Bullets */}
               {entry.summary && entry.summary.length > 0 && (
                 <div className="space-y-2 bg-white p-5 rounded-2xl border-2 border-ink sticker-shadow">
-                  <h3 className="font-fraunces font-bold text-sm text-ink uppercase tracking-wider">
+                  <h2 className="font-fraunces font-bold text-sm text-ink uppercase tracking-wider">
                     Key Takeaways
-                  </h3>
+                  </h2>
                   <ul className="space-y-2 text-sm text-ink leading-relaxed">
                     {entry.summary.map((bullet, idx) => (
                       <li key={idx} className="flex items-start gap-2.5">
@@ -445,7 +445,7 @@ export function ReelDetailLayer({
         </div>
 
         {/* Footer Actions */}
-        <footer className="p-5 border-t-2 border-ink bg-white flex items-center justify-between gap-3 shrink-0">
+        <div className="p-5 border-t-2 border-ink bg-white flex items-center justify-between gap-3 shrink-0">
           <Button
             variant="ghost"
             size="sm"
@@ -459,8 +459,8 @@ export function ReelDetailLayer({
           <Button variant="secondary" size="sm" onClick={onClose}>
             Close
           </Button>
-        </footer>
-      </aside>
+        </div>
+      </div>
 
       {/* Delete Confirmation Dialog */}
       <Dialog

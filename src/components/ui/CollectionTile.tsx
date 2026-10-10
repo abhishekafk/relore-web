@@ -28,10 +28,10 @@ export function CollectionTile({
     <button
       type="button"
       onClick={onClick}
-      className={`group relative flex flex-col justify-between p-4 min-w-[140px] max-w-[200px] h-[110px] rounded-[20px] border-2 border-ink select-none cursor-pointer text-left transition-all duration-100 ease-out focus-ring active-press shrink-0 ${
+      className={`group relative flex flex-col justify-between p-4 min-w-[140px] max-w-[200px] h-[110px] rounded-[20px] border-2 border-ink select-none cursor-pointer text-left focus-ring active-press shrink-0 ${
         isSelected
           ? 'sticker-shadow ring-3 ring-accent ring-offset-2 ring-offset-canvas'
-          : 'sticker-shadow hover:translate-y-[-2px]'
+          : 'sticker-shadow hover-lift'
       } ${className}`}
       style={{ backgroundColor: color }}
     >

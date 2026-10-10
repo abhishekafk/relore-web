@@ -11,12 +11,19 @@ interface AddLinkDialogProps {
   isOpen: boolean;
   onClose: () => void;
   onSuccess?: (message: string) => void;
+  initialUrl?: string;
 }
 
-export function AddLinkDialog({ isOpen, onClose, onSuccess }: AddLinkDialogProps) {
+export function AddLinkDialog({ isOpen, onClose, onSuccess, initialUrl = '' }: AddLinkDialogProps) {
   const queryClient = useQueryClient();
-  const [url, setUrl] = useState('');
+  const [url, setUrl] = useState(initialUrl);
+  const [prevInitialUrl, setPrevInitialUrl] = useState(initialUrl);
   const [validationError, setValidationError] = useState<string | null>(null);
+
+  if (initialUrl !== prevInitialUrl) {
+    setPrevInitialUrl(initialUrl);
+    setUrl(initialUrl);
+  }
 
   const importMutation = useMutation({
     mutationFn: async (targetUrl: string) => {

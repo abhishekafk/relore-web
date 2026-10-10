@@ -114,7 +114,7 @@ export function ReelCard({ item, onClick, onRetry, onSelectTag, className = '' }
           onClick?.();
         }
       }}
-      className={`group flex flex-col bg-white border-2 border-ink rounded-[24px] sticker-shadow overflow-hidden cursor-pointer transition-all duration-100 ease-out focus-ring hover:translate-y-[-2px] select-none ${className}`}
+      className={`group flex flex-col bg-white border-2 border-ink rounded-[24px] sticker-shadow overflow-hidden cursor-pointer hover-lift active-press focus-ring select-none ${className}`}
     >
       {/* Media Thumbnail Container */}
       <div className="relative w-full aspect-[4/5] bg-[#EFE8D8] border-b-2 border-ink overflow-hidden">
@@ -127,7 +127,7 @@ export function ReelCard({ item, onClick, onRetry, onSelectTag, className = '' }
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center bg-[#EFE8D8] text-ink-faint">
-            <span className="text-4xl text-accent">✦</span>
+            <span className="text-4xl text-accent pop-once">✦</span>
           </div>
         )}
 

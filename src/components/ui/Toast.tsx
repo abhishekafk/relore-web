@@ -4,22 +4,26 @@ import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
 export type ToastType = 'success' | 'error' | 'info';
 
 export interface ToastProps {
-  id: string;
+  id?: string;
   type?: ToastType;
   message: string;
+  actionLabel?: string;
+  onAction?: () => void;
   durationMs?: number;
-  onDismiss: (id: string) => void;
+  onDismiss?: (id: string) => void;
 }
 
 export function Toast({
-  id,
+  id = 'toast',
   type = 'success',
   message,
+  actionLabel,
+  onAction,
   durationMs = 4000,
   onDismiss,
 }: ToastProps) {
   useEffect(() => {
-    if (durationMs <= 0) return;
+    if (durationMs <= 0 || !onDismiss) return;
     const timer = setTimeout(() => {
       onDismiss(id);
     }, durationMs);
@@ -48,14 +52,28 @@ export function Toast({
         {icons[type]}
         <span className="text-sm font-bold font-sans">{message}</span>
       </div>
-      <button
-        type="button"
-        onClick={() => onDismiss(id)}
-        aria-label="Close notification"
-        className="p-1 rounded-full hover:bg-black/10 text-ink cursor-pointer"
-      >
-        <X className="w-4 h-4" />
-      </button>
+
+      <div className="flex items-center gap-2 shrink-0">
+        {actionLabel && onAction && (
+          <button
+            type="button"
+            onClick={onAction}
+            className="px-2.5 py-1 text-xs font-bold font-sans bg-ink text-canvas rounded-full border border-ink hover:bg-[#3d3834] active:scale-95 transition-all cursor-pointer focus-ring"
+          >
+            {actionLabel}
+          </button>
+        )}
+        {onDismiss && (
+          <button
+            type="button"
+            onClick={() => onDismiss(id)}
+            aria-label="Close notification"
+            className="p-1 rounded-full hover:bg-black/10 text-ink cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        )}
+      </div>
     </div>
   );
 }
