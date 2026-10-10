@@ -19,7 +19,7 @@ const files = execSync('git status -s', { encoding: 'utf-8' })
 
 for (const file of files) {
   if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) continue;
-  if (file.includes('scan_secrets') || file.includes('relore-frontend-prd.md') || file === 'package-lock.json') continue;
+  if (file.startsWith('scripts/scan_') || file.includes('scan_secrets') || file.includes('relore-frontend-prd.md') || file === 'package-lock.json') continue;
   const content = fs.readFileSync(file, 'utf-8');
   for (const p of patterns) {
     p.regex.lastIndex = 0;

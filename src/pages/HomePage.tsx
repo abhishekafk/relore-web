@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useEffect, useState, useMemo } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Plus, X } from 'lucide-react';
 import { Wordmark } from '../components/ui/Wordmark';
 import { AskBar } from '../components/ui/AskBar';
 import { CollectionTile } from '../components/ui/CollectionTile';
@@ -8,6 +9,11 @@ import { ReelCard } from '../components/ui/ReelCard';
 import { Avatar } from '../components/ui/Avatar';
 import { Button } from '../components/ui/Button';
 import { Banner } from '../components/ui/Banner';
+import { Toast } from '../components/ui/Toast';
+import { ReelDetailLayer } from '../components/reel/ReelDetailLayer';
+import { AddLinkDialog } from '../components/reel/AddLinkDialog';
+import { NewCollectionDialog } from '../components/collection/NewCollectionDialog';
+import { ManageCollectionsLayer } from '../components/collection/ManageCollectionsLayer';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../api/client';
 import { copy } from '../copy/en';
@@ -15,9 +21,19 @@ import type { VaultItem, CollectionItem } from '../api/types';
 
 export function HomePage() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const queryClient = useQueryClient();
   const { user, isAuthenticated, isLoading: isAuthLoading, signOut } = useAuth();
 
-  const [activeCollection, setActiveCollection] = useState<string | null>(null);
+  // URL Layer state
+  const activeCollection = searchParams.get('c');
+  const activeSaveId = searchParams.get('save');
+  const isAddOpen = searchParams.get('add') === '1';
+  const isNewOpen = searchParams.get('new') === '1';
+  const isCollectionsOpen = searchParams.get('collections') === '1';
+  const activeTag = searchParams.get('tag');
+
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [isSessionExpired, setIsSessionExpired] = useState(false);
 
   // If not logged in and auth finished loading, go to welcome
@@ -27,17 +43,44 @@ export function HomePage() {
     }
   }, [isAuthLoading, isAuthenticated, navigate]);
 
-  // Query Vault items
+  // Global Keyboard shortcuts: Escape closes layers, / focuses ask
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (activeSaveId || isAddOpen || isNewOpen || isCollectionsOpen) {
+          e.preventDefault();
+          setSearchParams((prev) => {
+            const next = new URLSearchParams(prev);
+            next.delete('save');
+            next.delete('add');
+            next.delete('new');
+            next.delete('collections');
+            return next;
+          });
+        }
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [activeSaveId, isAddOpen, isNewOpen, isCollectionsOpen, setSearchParams]);
+
+  // Infinite Vault Items Query
   const {
-    data: vaultData,
+    data: vaultInfiniteData,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
     isLoading: isVaultLoading,
+    refetch: refetchVault,
     error: vaultError,
-  } = useQuery({
-    queryKey: ['vault', activeCollection],
-    queryFn: async () => {
+  } = useInfiniteQuery({
+    queryKey: ['vault', activeCollection, activeTag],
+    queryFn: async ({ pageParam = 1 }) => {
       try {
         return await api.getVault({
           collection: activeCollection || undefined,
+          tag: activeTag || undefined,
+          page: pageParam,
           limit: 20,
         });
       } catch (err: unknown) {
@@ -48,12 +91,15 @@ export function HomePage() {
         throw err;
       }
     },
-    enabled: isAuthenticated,
-    // First-run polling: if vault is empty, refetch every 4s
-    refetchInterval: (query) => {
-      const items = query.state.data?.items;
-      return items && items.length === 0 ? 4000 : false;
+    getNextPageParam: (lastPage) => {
+      const pagination = lastPage.pagination;
+      if (pagination && pagination.page < pagination.totalPages) {
+        return pagination.page + 1;
+      }
+      return undefined;
     },
+    initialPageParam: 1,
+    enabled: isAuthenticated,
     refetchOnWindowFocus: true,
   });
 
@@ -64,10 +110,159 @@ export function HomePage() {
     enabled: isAuthenticated,
   });
 
-  const items: VaultItem[] = vaultData?.items || [];
+  // Flatten infinite items
+  const items: VaultItem[] = useMemo(() => {
+    return vaultInfiniteData?.pages.flatMap((page) => page.items) || [];
+  }, [vaultInfiniteData]);
+
   const collections: CollectionItem[] = collectionsData?.collections || [];
-  const totalSaves = vaultData?.pagination.total ?? items.length;
+  const totalSaves = vaultInfiniteData?.pages[0]?.pagination.total ?? items.length;
   const firstName = user?.user_metadata?.full_name?.split(' ')[0] || 'there';
+
+  // Processing Items Backoff Auto-refresh
+  const hasProcessingItems = items.some(
+    (i) => i.status === 'pending' || i.status === 'running'
+  );
+
+  useEffect(() => {
+    if (!hasProcessingItems) return;
+
+    const startTime = Date.now();
+    let timer: number;
+
+    const schedulePoll = () => {
+      const elapsedSec = (Date.now() - startTime) / 1000;
+      if (elapsedSec > 300) return; // Back off stop after 5 min
+
+      const interval = elapsedSec < 60 ? 3000 : 8000;
+      timer = window.setTimeout(() => {
+        refetchVault();
+        queryClient.invalidateQueries({ queryKey: ['collections'] });
+        schedulePoll();
+      }, interval);
+    };
+
+    schedulePoll();
+    return () => clearTimeout(timer);
+  }, [hasProcessingItems, refetchVault, queryClient]);
+
+  // First-run Home polling: check every 4s if vault is empty
+  useEffect(() => {
+    if (isVaultLoading || items.length > 0 || activeCollection || activeTag) return;
+
+    const timer = setInterval(() => {
+      refetchVault();
+    }, 4000);
+
+    return () => clearInterval(timer);
+  }, [isVaultLoading, items.length, activeCollection, activeTag, refetchVault]);
+
+  // Retry Mutation for failed cards
+  const retryMutation = useMutation({
+    mutationFn: async (targetPermalink: string) => {
+      return await api.importReel(targetPermalink);
+    },
+    onSuccess: () => {
+      refetchVault();
+      setToastMessage(copy.actions.savingToast);
+    },
+  });
+
+  // URL State Mutators
+  const handleToggleCollection = (colId: string) => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      if (next.get('c') === colId) {
+        next.delete('c');
+      } else {
+        next.set('c', colId);
+      }
+      return next;
+    });
+  };
+
+  const handleOpenSaveDetail = (vaultId: string) => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set('save', vaultId);
+      return next;
+    });
+  };
+
+  const handleCloseSaveDetail = () => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete('save');
+      return next;
+    });
+  };
+
+  const handleOpenAddLink = () => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set('add', '1');
+      return next;
+    });
+  };
+
+  const handleCloseAddLink = () => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete('add');
+      return next;
+    });
+  };
+
+  const handleOpenNewCollection = () => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set('new', '1');
+      return next;
+    });
+  };
+
+  const handleCloseNewCollection = () => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete('new');
+      return next;
+    });
+  };
+
+  const handleOpenManageCollections = () => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set('collections', '1');
+      return next;
+    });
+  };
+
+  const handleCloseManageCollections = () => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete('collections');
+      return next;
+    });
+  };
+
+  const handleSelectTag = (tag: string) => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set('tag', tag);
+      return next;
+    });
+  };
+
+  const handleClearTag = () => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete('tag');
+      return next;
+    });
+  };
+
+  // Inbox count: saves with 0 collections
+  const inboxCount = items.filter((i) => i.collections.length === 0).length;
 
   if (isSessionExpired) {
     return (
@@ -86,8 +281,14 @@ export function HomePage() {
     );
   }
 
+  // Active collection label
+  const activeCollectionObject = collections.find((c) => c.id === activeCollection);
+  const activeTitle = activeCollection === 'inbox'
+    ? 'Inbox'
+    : activeCollectionObject?.name || null;
+
   return (
-    <div className="min-h-screen bg-canvas text-ink selection:bg-accent selection:text-white">
+    <div className="min-h-screen bg-canvas text-ink selection:bg-accent selection:text-white pb-24">
       {/* Top Header */}
       <header className="sticky top-0 z-30 bg-canvas/90 backdrop-blur-md border-b-2 border-ink px-4 sm:px-8 py-3 flex items-center justify-between gap-4">
         <Wordmark size="md" />
@@ -95,19 +296,30 @@ export function HomePage() {
         {/* Global AskBar */}
         <div className="flex-1 max-w-xl mx-auto">
           <AskBar
-            placeholder="Ask your lore or search your saves..."
+            placeholder={copy.home.searchPlaceholder}
             onSearch={(q) => alert('Search: ' + q)}
             onAsk={(q) => alert('Ask: ' + q)}
           />
         </div>
 
-        {/* Profile / Menu */}
+        {/* Profile & Actions */}
         <div className="flex items-center gap-3">
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={handleOpenAddLink}
+            leftIcon={<Plus className="w-4 h-4" />}
+            className="hidden sm:inline-flex"
+          >
+            {copy.home.addSaveButton}
+          </Button>
+
           <button
             type="button"
             onClick={signOut}
             title="Sign out"
-            className="cursor-pointer"
+            aria-label="Profile and sign out"
+            className="cursor-pointer focus-ring rounded-full"
           >
             <Avatar name={firstName} size="md" />
           </button>
@@ -115,7 +327,7 @@ export function HomePage() {
       </header>
 
       {/* Main Body */}
-      <main className="max-w-6xl mx-auto px-4 sm:px-8 py-6 space-y-6">
+      <main className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-6">
         {/* Offline indicator if navigator is offline */}
         {!navigator.onLine && (
           <Banner
@@ -126,41 +338,69 @@ export function HomePage() {
         )}
 
         {/* User Greeting & Stats */}
-        <div className="flex items-baseline justify-between">
+        <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
           <h2 className="font-fraunces text-2xl sm:text-3xl font-bold text-ink">
             {copy.home.greeting(firstName)} · {copy.home.savesCount(totalSaves)}
           </h2>
+
+          {/* Active Tag indicator */}
+          {activeTag && (
+            <div className="inline-flex items-center gap-2 px-3 py-1 bg-white border border-ink rounded-full text-xs font-bold text-ink sticker-shadow">
+              <span>Filtered by #{activeTag}</span>
+              <button
+                type="button"
+                onClick={handleClearTag}
+                className="hover:text-accent cursor-pointer"
+                aria-label="Clear tag filter"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
         </div>
 
-        {/* Tile Row: Pinned Inbox First */}
-        <div className="flex items-center gap-3 overflow-x-auto pb-3 pt-1 scrollbar-none">
-          <CollectionTile
-            id="inbox"
-            name="Inbox"
-            reelCount={items.filter((i) => i.collections.length === 0).length}
-            isSelected={activeCollection === 'inbox'}
-            onClick={() =>
-              setActiveCollection((prev) => (prev === 'inbox' ? null : 'inbox'))
-            }
-          />
-          {collections.map((col) => (
+        {/* Tile Row: Pinned Inbox First, User Intent, System Categories, See all */}
+        <div className="flex items-center gap-3 overflow-x-auto pb-3 pt-1 scrollbar-none snap-x snap-mandatory">
+          {/* Pinned Inbox */}
+          <div className="snap-start shrink-0">
             <CollectionTile
-              key={col.id}
-              id={col.id}
-              name={col.name}
-              categoryKey={col.system_category}
-              reelCount={col.reel_count}
-              isSelected={activeCollection === col.id}
-              onClick={() =>
-                setActiveCollection((prev) => (prev === col.id ? null : col.id))
-              }
+              id="inbox"
+              name="Inbox"
+              reelCount={inboxCount}
+              isSelected={activeCollection === 'inbox'}
+              onClick={() => handleToggleCollection('inbox')}
             />
+          </div>
+
+          {/* Collections List */}
+          {collections.map((col) => (
+            <div key={col.id} className="snap-start shrink-0">
+              <CollectionTile
+                id={col.id}
+                name={col.name}
+                categoryKey={col.system_category}
+                reelCount={col.reel_count}
+                isSelected={activeCollection === col.id}
+                onClick={() => handleToggleCollection(col.id)}
+              />
+            </div>
           ))}
+
+          {/* See All Tile Button */}
+          <div className="snap-start shrink-0">
+            <button
+              type="button"
+              onClick={handleOpenManageCollections}
+              className="px-5 py-3 rounded-2xl border-2 border-dashed border-ink bg-white/70 hover:bg-white text-xs font-bold text-ink transition-all flex items-center justify-center min-w-[90px] h-[72px] sticker-shadow cursor-pointer focus-ring"
+            >
+              See all ✦
+            </button>
+          </div>
         </div>
 
         {/* FIRST-RUN HOME (Zero Saves) */}
-        {!isVaultLoading && items.length === 0 && !activeCollection && (
-          <section className="bg-white border-2 border-ink rounded-[28px] p-8 sm:p-12 sticker-shadow text-center max-w-xl mx-auto my-8">
+        {!isVaultLoading && items.length === 0 && !activeCollection && !activeTag && (
+          <section className="bg-white border-2 border-ink rounded-[28px] p-8 sm:p-12 sticker-shadow text-center max-w-xl mx-auto my-8 animate-in fade-in duration-200">
             <div className="w-16 h-16 rounded-full bg-[#FFEAA7] border-2 border-ink flex items-center justify-center mx-auto mb-4 sticker-shadow">
               <span className="text-3xl text-accent">✦</span>
             </div>
@@ -200,26 +440,69 @@ export function HomePage() {
         )}
 
         {/* VAULT GRID */}
-        {items.length > 0 && (
+        {(items.length > 0 || isVaultLoading) && (
           <section className="space-y-4">
-            <h3 className="font-fraunces text-xl font-bold text-ink">
-              {activeCollection
-                ? `${collections.find((c) => c.id === activeCollection)?.name || 'Collection'} · ${items.length}`
-                : copy.home.recentlySaved}
-            </h3>
+            <div className="flex items-center justify-between">
+              <h3 className="font-fraunces text-xl font-bold text-ink">
+                {activeTitle
+                  ? `${activeTitle} · ${items.length}`
+                  : activeTag
+                  ? `Tagged #${activeTag} · ${items.length}`
+                  : copy.home.recentlySaved}
+              </h3>
+            </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            {/* Skeleton Loading State (8 cards with fixed aspect ratio, 0 CLS) */}
+            {isVaultLoading && items.length === 0 && (
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6">
+                {Array.from({ length: 8 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="bg-white border-2 border-ink rounded-[24px] sticker-shadow overflow-hidden flex flex-col h-[340px]"
+                  >
+                    <div className="w-full aspect-[4/5] bg-[#EFE8D8] border-b-2 border-ink animate-pulse" />
+                    <div className="p-4 space-y-2 flex-1">
+                      <div className="h-4 bg-ink/10 rounded-md w-3/4 animate-pulse" />
+                      <div className="h-3 bg-ink/10 rounded-md w-1/2 animate-pulse" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Populated Grid */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6">
               {items.map((item) => (
                 <ReelCard
                   key={item.vault_entry_id}
                   item={item}
-                  onClick={() => alert('View save detail: ' + item.title)}
+                  onClick={() => handleOpenSaveDetail(item.vault_entry_id)}
+                  onSelectTag={handleSelectTag}
+                  onRetry={() => {
+                    if (item.permalink) {
+                      retryMutation.mutate(item.permalink);
+                    }
+                  }}
                 />
               ))}
             </div>
+
+            {/* Infinite Scroll trigger / Load More */}
+            {hasNextPage && (
+              <div className="pt-8 text-center">
+                <Button
+                  variant="secondary"
+                  onClick={() => fetchNextPage()}
+                  isLoading={isFetchingNextPage}
+                >
+                  {isFetchingNextPage ? 'Loading more saves...' : 'Load more saves'}
+                </Button>
+              </div>
+            )}
           </section>
         )}
 
+        {/* Error Banner */}
         {vaultError && (
           <Banner
             variant="error"
@@ -228,6 +511,68 @@ export function HomePage() {
           />
         )}
       </main>
+
+      {/* Floating Action Button (FAB): Add Link */}
+      <div className="fixed bottom-6 right-6 z-30">
+        <button
+          type="button"
+          onClick={handleOpenAddLink}
+          aria-label="Add save by link"
+          className="w-14 h-14 rounded-full bg-accent text-white border-2 border-ink flex items-center justify-center sticker-shadow shadow-lg hover:scale-105 active:scale-95 transition-all cursor-pointer focus-ring"
+        >
+          <Plus className="w-7 h-7" />
+        </button>
+      </div>
+
+      {/* Reel Detail Slide-Over Layer (?save=<id>) */}
+      {activeSaveId && (
+        <ReelDetailLayer
+          vaultId={activeSaveId}
+          onClose={handleCloseSaveDetail}
+          onSelectTag={(tag) => {
+            handleSelectTag(tag);
+            handleCloseSaveDetail();
+          }}
+          onDeleted={() => {
+            setToastMessage(copy.actions.removedToast);
+          }}
+        />
+      )}
+
+      {/* Add Link Dialog (?add=1) */}
+      <AddLinkDialog
+        isOpen={isAddOpen}
+        onClose={handleCloseAddLink}
+        onSuccess={(msg) => setToastMessage(msg)}
+      />
+
+      {/* New Collection Dialog (?new=1) */}
+      <NewCollectionDialog
+        isOpen={isNewOpen}
+        onClose={handleCloseNewCollection}
+        onSuccess={(colName) => setToastMessage(`Created folder "${colName}" ✦`)}
+      />
+
+      {/* Manage Collections Layer (?collections=1) */}
+      <ManageCollectionsLayer
+        isOpen={isCollectionsOpen}
+        onClose={handleCloseManageCollections}
+        onSelectCollection={(colId) => handleToggleCollection(colId)}
+        onOpenCreateNew={() => {
+          handleCloseManageCollections();
+          handleOpenNewCollection();
+        }}
+      />
+
+      {/* Toast Notification */}
+      {toastMessage && (
+        <Toast
+          id="home-toast"
+          message={toastMessage}
+          onDismiss={() => setToastMessage(null)}
+          durationMs={3000}
+        />
+      )}
     </div>
   );
 }

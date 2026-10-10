@@ -77,6 +77,14 @@ export default function App() {
                 </ProtectedRoute>
               }
             />
+            <Route
+              path="/app"
+              element={
+                <ProtectedRoute>
+                  <HomePage />
+                </ProtectedRoute>
+              }
+            />
             <Route path="/terms" element={<TermsPage />} />
             <Route path="/privacy" element={<PrivacyPage />} />
             <Route path="/dev/components" element={<DevGallery />} />
