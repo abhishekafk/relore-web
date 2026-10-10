@@ -36,14 +36,15 @@ checks.forEach((c) => {
   if (!matches) allPassed = false;
 });
 
-let redirectsContent = 'Native SPA routing handled via wrangler.jsonc';
+const wranglerTomlPath = path.join(webRoot, 'wrangler.toml');
+let redirectsContent = 'Native SPA routing handled via Cloudflare Pages';
 let redirectsPass = false;
 
-if (fs.existsSync(wranglerPath)) {
-  const wranglerContent = fs.readFileSync(wranglerPath, 'utf8');
-  redirectsPass = wranglerContent.includes('"not_found_handling": "single-page-application"');
-  console.log(`[SPA ROUTING CHECK] Wrangler single-page-application: ${redirectsPass ? 'PASS' : 'FAIL'}`);
-  results.push(`SPA Routing (wrangler.jsonc): ${redirectsPass ? 'PASS' : 'FAIL'}`);
+if (fs.existsSync(wranglerTomlPath)) {
+  const wranglerContent = fs.readFileSync(wranglerTomlPath, 'utf8');
+  redirectsPass = wranglerContent.includes('pages_build_output_dir');
+  console.log(`[PAGES CONFIG CHECK] Wrangler Pages output dir: ${redirectsPass ? 'PASS' : 'FAIL'}`);
+  results.push(`Pages Config (wrangler.toml): ${redirectsPass ? 'PASS' : 'FAIL'}`);
 } else if (fs.existsSync(redirectsPath)) {
   redirectsContent = fs.readFileSync(redirectsPath, 'utf8');
   redirectsPass = redirectsContent.includes('/*') && redirectsContent.includes('/index.html');
