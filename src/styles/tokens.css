@@ -1,0 +1,47 @@
+﻿:root {
+  /* Core Brand Tokens */
+  --canvas: #FBF5E9;
+  --ink: #2A2623;
+  --accent: #F26B21;
+  --yellow: #FFC83D;
+  --deepgreen: #1F4A3D;
+
+  /* Pastels (Color-Coded Folders & Chips) */
+  --sage: #A9D5B5;
+  --coral: #F2A093;
+  --lavender: #C9B6E4;
+  --sky: #A8D1E7;
+  --pink: #F4B6C8;
+  --peach: #F9C8A0;
+  --butter: #FFEAA7;
+  --mint: #A8E6CF;
+
+  /* Neutral Surface Variations */
+  --surface-card: #FFFFFF;
+  --surface-card-subtle: #FDF9F2;
+  --surface-input: #FFFFFF;
+  --surface-muted: #EFE7D8;
+  --ink-secondary: #5C554F;
+  --ink-tertiary: #8B837B;
+
+  /* Radii */
+  --radius-card: 26px;
+  --radius-tile: 20px;
+  --radius-input: 16px;
+  --radius-pill: 9999px;
+
+  /* Strokes & Borders */
+  --stroke-width: 2px;
+  --stroke-ink: 2px solid var(--ink);
+  --stroke-accent: 2px solid var(--accent);
+
+  /* Focus & Elevation */
+  --ring-focus: 3px solid var(--accent);
+  --shadow-pressed: 0px 2px 0px var(--ink);
+
+  /* Safe Area Insets */
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+}

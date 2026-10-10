@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./styles/tokens.css";
 @import "@fontsource/fraunces/400.css";
 @import "@fontsource/fraunces/600.css";
 @import "@fontsource/fraunces/700.css";
@@ -9,38 +10,87 @@
 @import "@fontsource/caveat/700.css";
 
 @theme {
-  --color-canvas: #FBF5E9;
-  --color-ink: #2A2623;
-  --color-accent: #F26B21;
-  --color-yellow: #FFC83D;
-  --color-deepgreen: #1F4A3D;
+  --color-canvas: var(--canvas);
+  --color-ink: var(--ink);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-tertiary: var(--ink-tertiary);
+  --color-accent: var(--accent);
+  --color-yellow: var(--yellow);
+  --color-deepgreen: var(--deepgreen);
 
   /* Pastels */
-  --color-sage: #A9D5B5;
-  --color-coral: #F2A093;
-  --color-lavender: #C9B6E4;
-  --color-sky: #A8D1E7;
-  --color-pink: #F4B6C8;
-  --color-peach: #F9C8A0;
-  --color-butter: #FFEAA7;
+  --color-sage: var(--sage);
+  --color-coral: var(--coral);
+  --color-lavender: var(--lavender);
+  --color-sky: var(--sky);
+  --color-pink: var(--pink);
+  --color-peach: var(--peach);
+  --color-butter: var(--butter);
+  --color-mint: var(--mint);
+
+  /* Surfaces */
+  --color-surface-card: var(--surface-card);
+  --color-surface-subtle: var(--surface-card-subtle);
+  --color-surface-muted: var(--surface-muted);
+
+  /* Radii */
+  --radius-card: 26px;
+  --radius-tile: 20px;
+  --radius-input: 16px;
+  --radius-pill: 9999px;
 
   /* Typography */
-  --font-serif: 'Fraunces', serif;
-  --font-sans: 'DM Sans', sans-serif;
+  --font-serif: 'Fraunces', Georgia, serif;
+  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-hand: 'Caveat', cursive;
+  --font-fraunces: 'Fraunces', Georgia, serif;
+  --font-caveat: 'Caveat', cursive;
 }
 
 :root {
-  background-color: #FBF5E9;
-  color: #2A2623;
-  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
 }
 
 body {
   margin: 0;
   padding: 0;
   min-height: 100vh;
-  background-color: #FBF5E9;
-  color: #2A2623;
+  background-color: var(--canvas);
+  color: var(--ink);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Custom Outlined Sticker Look & Micro-Interactions */
+.stroke-card {
+  border: 2px solid var(--ink);
+}
+
+.sticker-shadow {
+  box-shadow: 2px 2px 0px var(--ink);
+}
+
+.sticker-shadow-sm {
+  box-shadow: 1.5px 1.5px 0px var(--ink);
+}
+
+.sticker-shadow-lg {
+  box-shadow: 3px 3px 0px var(--ink);
+}
+
+.active-press {
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.active-press:active {
+  transform: translate(1.5px, 1.5px);
+  box-shadow: 0px 0px 0px var(--ink);
+}
+
+/* Focus rings with high contrast */
+.focus-ring:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--canvas), 0 0 0 5px var(--accent);
 }

@@ -1,0 +1,93 @@
+import React, { useState } from 'react';
+import { Search, X } from 'lucide-react';
+
+interface AskBarProps {
+  value?: string;
+  defaultValue?: string;
+  placeholder?: string;
+  onSearch?: (query: string) => void;
+  onAsk?: (question: string) => void;
+  onChange?: (val: string) => void;
+  className?: string;
+}
+
+export function AskBar({
+  value,
+  defaultValue = '',
+  placeholder = 'Search saves or ask a question...',
+  onSearch,
+  onAsk,
+  onChange,
+  className = '',
+}: AskBarProps) {
+  const [internalValue, setInternalValue] = useState(defaultValue);
+  const currentVal = value !== undefined ? value : internalValue;
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const next = e.target.value;
+    if (value === undefined) setInternalValue(next);
+    onChange?.(next);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (currentVal.trim()) {
+        onSearch?.(currentVal.trim());
+      }
+    }
+  };
+
+  const handleClear = () => {
+    if (value === undefined) setInternalValue('');
+    onChange?.('');
+  };
+
+  const handleAskClick = () => {
+    if (currentVal.trim()) {
+      onAsk?.(currentVal.trim());
+    }
+  };
+
+  return (
+    <div
+      className={`relative flex items-center w-full bg-white border-2 border-ink rounded-2xl sticker-shadow transition-all duration-100 ease-out focus-within:ring-3 focus-within:ring-accent ${className}`}
+    >
+      <div className="pl-4 text-ink-muted pointer-events-none flex items-center">
+        <Search className="w-5 h-5 text-ink" />
+      </div>
+
+      <input
+        type="text"
+        value={currentVal}
+        onChange={handleChange}
+        onKeyDown={handleKeyDown}
+        placeholder={placeholder}
+        className="w-full bg-transparent text-base text-ink placeholder:text-ink-faint px-3 py-3 focus:outline-none font-sans"
+      />
+
+      {currentVal && (
+        <button
+          type="button"
+          onClick={handleClear}
+          aria-label="Clear input"
+          className="p-1.5 text-ink-muted hover:text-ink rounded-full hover:bg-black/5 mr-1 cursor-pointer"
+        >
+          <X className="w-4 h-4" />
+        </button>
+      )}
+
+      {/* Visible "✦ Ask" pill per PRD 6.1 correction #9 */}
+      <div className="pr-2">
+        <button
+          type="button"
+          onClick={handleAskClick}
+          className="inline-flex items-center gap-1.5 bg-primary-yellow text-ink font-sans font-bold text-xs sm:text-sm px-3.5 py-1.5 rounded-full border-2 border-ink hover:bg-[#fed255] transition-colors focus-ring active-press cursor-pointer sticker-shadow"
+        >
+          <span className="text-accent">✦</span>
+          <span>Ask</span>
+        </button>
+      </div>
+    </div>
+  );
+}

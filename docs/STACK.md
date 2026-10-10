@@ -1,4 +1,4 @@
-# Relore Web App — Dependency Stack (PRD Section 1.5)
+# Relore Web App ï¿½ Dependency Stack (PRD Section 1.5)
 
 | Package | Version | Purpose | License |
 |---|---|---|---|
@@ -25,6 +25,9 @@
 | @testing-library/jest-dom | ^7.0.1 | Custom matchers for DOM assertions | MIT |
 | prettier | ^3.9.10 | Code formatting | MIT |
 | eslint | ^10.10.0 | Static code analysis and linting | MIT |
+
+| msw | 2.11.4 | Mock Service Worker for API mocking (dev/test) | MIT |
+| @axe-core/playwright | 4.10.1 | Automated accessibility auditing for Playwright | MPL-2.0 |
 
 ### License Compliance
 All dependencies use permissive open-source licenses (MIT, Apache-2.0, ISC, OFL-1.1). Zero copyleft or non-commercial licenses.
