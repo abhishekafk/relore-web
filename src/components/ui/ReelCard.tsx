@@ -42,9 +42,9 @@ export function ReelCard({ item, onClick, onRetry, onSelectTag, className = '' }
           <div className="w-16 h-16 rounded-2xl bg-[#EFE8D8] border-2 border-ink flex items-center justify-center mb-3 sticker-shadow">
             <span className="text-2xl text-accent">✦</span>
           </div>
-          <h4 className="font-sans font-bold text-sm text-ink mb-1 line-clamp-2">
+          <h3 className="font-sans font-bold text-sm text-ink mb-1 line-clamp-2">
             {item.title || copy.actions.savingToast}
-          </h4>
+          </h3>
           <p className="text-xs text-ink-muted">
             Analyzing video, extracting audio, and summarizing lore
           </p>
@@ -77,9 +77,9 @@ export function ReelCard({ item, onClick, onRetry, onSelectTag, className = '' }
         </div>
 
         <div className="my-auto py-4">
-          <h4 className="font-fraunces font-bold text-base text-ink mb-2">
+          <h3 className="font-fraunces font-bold text-base text-ink mb-2">
             {failureText}
-          </h4>
+          </h3>
           <p className="text-xs text-ink-muted leading-relaxed font-mono">
             reason: {item.failure_reason || 'unknown'}
           </p>
@@ -104,7 +104,7 @@ export function ReelCard({ item, onClick, onRetry, onSelectTag, className = '' }
 
   // 3. Ready State
   return (
-    <article
+    <div
       onClick={onClick}
       role="button"
       tabIndex={0}
@@ -154,9 +154,9 @@ export function ReelCard({ item, onClick, onRetry, onSelectTag, className = '' }
       {/* Content */}
       <div className="p-4 flex flex-col flex-1 justify-between gap-3">
         <div>
-          <h4 className="font-sans font-bold text-sm sm:text-base text-ink line-clamp-2 leading-snug group-hover:text-accent transition-colors">
+          <h3 className="font-sans font-bold text-sm sm:text-base text-ink line-clamp-2 leading-snug group-hover:text-accent transition-colors">
             {item.title || 'Untitled save'}
-          </h4>
+          </h3>
 
           {item.summary && item.summary.length > 0 && (
             <p className="mt-1.5 text-xs text-ink-muted line-clamp-2 leading-relaxed">
@@ -204,6 +204,6 @@ export function ReelCard({ item, onClick, onRetry, onSelectTag, className = '' }
           )}
         </div>
       </div>
-    </article>
+    </div>
   );
 }

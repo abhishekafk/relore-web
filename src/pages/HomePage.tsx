@@ -14,6 +14,8 @@ import { ReelDetailLayer } from '../components/reel/ReelDetailLayer';
 import { AddLinkDialog } from '../components/reel/AddLinkDialog';
 import { NewCollectionDialog } from '../components/collection/NewCollectionDialog';
 import { ManageCollectionsLayer } from '../components/collection/ManageCollectionsLayer';
+import { SearchResultsView } from '../components/search/SearchResultsView';
+import { AskLayer } from '../components/ask/AskLayer';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../api/client';
 import { copy } from '../copy/en';
@@ -32,6 +34,9 @@ export function HomePage() {
   const isNewOpen = searchParams.get('new') === '1';
   const isCollectionsOpen = searchParams.get('collections') === '1';
   const activeTag = searchParams.get('tag');
+  const searchQuery = searchParams.get('q') || '';
+  const isAskOpen = searchParams.get('ask') === '1';
+  const askInitialQuery = searchParams.get('ask_q');
 
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [isSessionExpired, setIsSessionExpired] = useState(false);
@@ -46,15 +51,44 @@ export function HomePage() {
   // Global Keyboard shortcuts: Escape closes layers, / focuses ask
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      // Focus ask shortcut '/' when not typing in an input
+      if (e.key === '/' && !['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement)?.tagName)) {
+        e.preventDefault();
+        const inputEl = document.querySelector('input[type="text"]') as HTMLInputElement | null;
+        inputEl?.focus();
+        return;
+      }
+
       if (e.key === 'Escape') {
-        if (activeSaveId || isAddOpen || isNewOpen || isCollectionsOpen) {
+        if (isAskOpen || activeSaveId || isAddOpen || isNewOpen || isCollectionsOpen || searchQuery) {
           e.preventDefault();
           setSearchParams((prev) => {
             const next = new URLSearchParams(prev);
-            next.delete('save');
-            next.delete('add');
-            next.delete('new');
-            next.delete('collections');
+            if (isAskOpen) {
+              next.delete('ask');
+              next.delete('ask_q');
+              return next;
+            }
+            if (activeSaveId) {
+              next.delete('save');
+              return next;
+            }
+            if (isAddOpen) {
+              next.delete('add');
+              return next;
+            }
+            if (isNewOpen) {
+              next.delete('new');
+              return next;
+            }
+            if (isCollectionsOpen) {
+              next.delete('collections');
+              return next;
+            }
+            if (searchQuery) {
+              next.delete('q');
+              return next;
+            }
             return next;
           });
         }
@@ -62,7 +96,7 @@ export function HomePage() {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [activeSaveId, isAddOpen, isNewOpen, isCollectionsOpen, setSearchParams]);
+  }, [isAskOpen, activeSaveId, isAddOpen, isNewOpen, isCollectionsOpen, searchQuery, setSearchParams]);
 
   // Infinite Vault Items Query
   const {
@@ -261,6 +295,43 @@ export function HomePage() {
     });
   };
 
+  const handleSearch = (q: string) => {
+    if (!q.trim()) return;
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set('q', q.trim());
+      return next;
+    });
+  };
+
+  const handleClearSearch = () => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete('q');
+      return next;
+    });
+  };
+
+  const handleOpenAsk = (initialQ?: string) => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set('ask', '1');
+      if (initialQ && initialQ.trim()) {
+        next.set('ask_q', initialQ.trim());
+      }
+      return next;
+    });
+  };
+
+  const handleCloseAsk = () => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete('ask');
+      next.delete('ask_q');
+      return next;
+    });
+  };
+
   // Inbox count: saves with 0 collections
   const inboxCount = items.filter((i) => i.collections.length === 0).length;
 
@@ -291,14 +362,16 @@ export function HomePage() {
     <div className="min-h-screen bg-canvas text-ink selection:bg-accent selection:text-white pb-24">
       {/* Top Header */}
       <header className="sticky top-0 z-30 bg-canvas/90 backdrop-blur-md border-b-2 border-ink px-4 sm:px-8 py-3 flex items-center justify-between gap-4">
+        <h1 className="sr-only">Relore - Personal Reel Vault & Lore</h1>
         <Wordmark size="md" />
 
         {/* Global AskBar */}
         <div className="flex-1 max-w-xl mx-auto">
           <AskBar
+            defaultValue={searchQuery}
             placeholder={copy.home.searchPlaceholder}
-            onSearch={(q) => alert('Search: ' + q)}
-            onAsk={(q) => alert('Ask: ' + q)}
+            onSearch={handleSearch}
+            onAsk={handleOpenAsk}
           />
         </div>
 
@@ -337,178 +410,190 @@ export function HomePage() {
           />
         )}
 
-        {/* User Greeting & Stats */}
-        <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
-          <h2 className="font-fraunces text-2xl sm:text-3xl font-bold text-ink">
-            {copy.home.greeting(firstName)} · {copy.home.savesCount(totalSaves)}
-          </h2>
-
-          {/* Active Tag indicator */}
-          {activeTag && (
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-white border border-ink rounded-full text-xs font-bold text-ink sticker-shadow">
-              <span>Filtered by #{activeTag}</span>
-              <button
-                type="button"
-                onClick={handleClearTag}
-                className="hover:text-accent cursor-pointer"
-                aria-label="Clear tag filter"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          )}
-        </div>
-
-        {/* Tile Row: Pinned Inbox First, User Intent, System Categories, See all */}
-        <div className="flex items-center gap-3 overflow-x-auto pb-3 pt-1 scrollbar-none snap-x snap-mandatory">
-          {/* Pinned Inbox */}
-          <div className="snap-start shrink-0">
-            <CollectionTile
-              id="inbox"
-              name="Inbox"
-              reelCount={inboxCount}
-              isSelected={activeCollection === 'inbox'}
-              onClick={() => handleToggleCollection('inbox')}
-            />
-          </div>
-
-          {/* Collections List */}
-          {collections.map((col) => (
-            <div key={col.id} className="snap-start shrink-0">
-              <CollectionTile
-                id={col.id}
-                name={col.name}
-                categoryKey={col.system_category}
-                reelCount={col.reel_count}
-                isSelected={activeCollection === col.id}
-                onClick={() => handleToggleCollection(col.id)}
-              />
-            </div>
-          ))}
-
-          {/* See All Tile Button */}
-          <div className="snap-start shrink-0">
-            <button
-              type="button"
-              onClick={handleOpenManageCollections}
-              className="px-5 py-3 rounded-2xl border-2 border-dashed border-ink bg-white/70 hover:bg-white text-xs font-bold text-ink transition-all flex items-center justify-center min-w-[90px] h-[72px] sticker-shadow cursor-pointer focus-ring"
-            >
-              See all ✦
-            </button>
-          </div>
-        </div>
-
-        {/* FIRST-RUN HOME (Zero Saves) */}
-        {!isVaultLoading && items.length === 0 && !activeCollection && !activeTag && (
-          <section className="bg-white border-2 border-ink rounded-[28px] p-8 sm:p-12 sticker-shadow text-center max-w-xl mx-auto my-8 animate-in fade-in duration-200">
-            <div className="w-16 h-16 rounded-full bg-[#FFEAA7] border-2 border-ink flex items-center justify-center mx-auto mb-4 sticker-shadow">
-              <span className="text-3xl text-accent">✦</span>
-            </div>
-            <h3 className="font-fraunces text-2xl sm:text-3xl font-bold mb-2">
-              Send your first reel
-            </h3>
-            <p className="font-sans text-sm text-ink-muted mb-6 leading-relaxed">
-              Open Instagram and forward any reel or post to <strong>@relore.ai</strong>. We will automatically transcribe, tag, and organize it here.
-            </p>
-
-            <ol className="text-left font-sans text-sm space-y-3 bg-canvas p-5 rounded-2xl border-2 border-ink mb-6">
-              <li className="flex items-center gap-3">
-                <span className="w-6 h-6 rounded-full bg-primary-yellow border border-ink flex items-center justify-center text-xs font-bold shrink-0">
-                  1
-                </span>
-                <span>Find any reel you like on Instagram</span>
-              </li>
-              <li className="flex items-center gap-3">
-                <span className="w-6 h-6 rounded-full bg-primary-yellow border border-ink flex items-center justify-center text-xs font-bold shrink-0">
-                  2
-                </span>
-                <span>Tap Share and select <strong>@relore.ai</strong></span>
-              </li>
-              <li className="flex items-center gap-3">
-                <span className="w-6 h-6 rounded-full bg-primary-yellow border border-ink flex items-center justify-center text-xs font-bold shrink-0">
-                  3
-                </span>
-                <span>Watch it appear in your lore in seconds</span>
-              </li>
-            </ol>
-
-            <div className="flex items-center justify-center gap-2 text-xs font-bold text-[#9A3412]">
-              <span className="w-2.5 h-2.5 rounded-full bg-accent animate-ping" />
-              <span>Listening for incoming saves (checking every 4s)...</span>
-            </div>
-          </section>
-        )}
-
-        {/* VAULT GRID */}
-        {(items.length > 0 || isVaultLoading) && (
-          <section className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="font-fraunces text-xl font-bold text-ink">
-                {activeTitle
-                  ? `${activeTitle} · ${items.length}`
-                  : activeTag
-                  ? `Tagged #${activeTag} · ${items.length}`
-                  : copy.home.recentlySaved}
-              </h3>
-            </div>
-
-            {/* Skeleton Loading State (8 cards with fixed aspect ratio, 0 CLS) */}
-            {isVaultLoading && items.length === 0 && (
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6">
-                {Array.from({ length: 8 }).map((_, i) => (
-                  <div
-                    key={i}
-                    className="bg-white border-2 border-ink rounded-[24px] sticker-shadow overflow-hidden flex flex-col h-[340px]"
-                  >
-                    <div className="w-full aspect-[4/5] bg-[#EFE8D8] border-b-2 border-ink animate-pulse" />
-                    <div className="p-4 space-y-2 flex-1">
-                      <div className="h-4 bg-ink/10 rounded-md w-3/4 animate-pulse" />
-                      <div className="h-3 bg-ink/10 rounded-md w-1/2 animate-pulse" />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {/* Populated Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6">
-              {items.map((item) => (
-                <ReelCard
-                  key={item.vault_entry_id}
-                  item={item}
-                  onClick={() => handleOpenSaveDetail(item.vault_entry_id)}
-                  onSelectTag={handleSelectTag}
-                  onRetry={() => {
-                    if (item.permalink) {
-                      retryMutation.mutate(item.permalink);
-                    }
-                  }}
-                />
-              ))}
-            </div>
-
-            {/* Infinite Scroll trigger / Load More */}
-            {hasNextPage && (
-              <div className="pt-8 text-center">
-                <Button
-                  variant="secondary"
-                  onClick={() => fetchNextPage()}
-                  isLoading={isFetchingNextPage}
-                >
-                  {isFetchingNextPage ? 'Loading more saves...' : 'Load more saves'}
-                </Button>
-              </div>
-            )}
-          </section>
-        )}
-
-        {/* Error Banner */}
-        {vaultError && (
-          <Banner
-            variant="error"
-            title="Failed to load saves."
-            message="Something went wrong connecting to the lore database. Please try refreshing."
+        {searchQuery ? (
+          <SearchResultsView
+            queryText={searchQuery}
+            onClearSearch={handleClearSearch}
+            onOpenSaveDetail={handleOpenSaveDetail}
+            onOpenAskWithQuery={handleOpenAsk}
+            onOpenAddLink={handleOpenAddLink}
           />
+        ) : (
+          <>
+            {/* User Greeting & Stats */}
+            <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
+              <h2 className="font-fraunces text-2xl sm:text-3xl font-bold text-ink">
+                {copy.home.greeting(firstName)} · {copy.home.savesCount(totalSaves)}
+              </h2>
+
+              {/* Active Tag indicator */}
+              {activeTag && (
+                <div className="inline-flex items-center gap-2 px-3 py-1 bg-white border border-ink rounded-full text-xs font-bold text-ink sticker-shadow">
+                  <span>Filtered by #{activeTag}</span>
+                  <button
+                    type="button"
+                    onClick={handleClearTag}
+                    className="hover:text-accent cursor-pointer"
+                    aria-label="Clear tag filter"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Tile Row: Pinned Inbox First, User Intent, System Categories, See all */}
+            <div className="flex items-center gap-3 overflow-x-auto pb-3 pt-1 scrollbar-none snap-x snap-mandatory">
+              {/* Pinned Inbox */}
+              <div className="snap-start shrink-0">
+                <CollectionTile
+                  id="inbox"
+                  name="Inbox"
+                  reelCount={inboxCount}
+                  isSelected={activeCollection === 'inbox'}
+                  onClick={() => handleToggleCollection('inbox')}
+                />
+              </div>
+
+              {/* Collections List */}
+              {collections.map((col) => (
+                <div key={col.id} className="snap-start shrink-0">
+                  <CollectionTile
+                    id={col.id}
+                    name={col.name}
+                    categoryKey={col.system_category}
+                    reelCount={col.reel_count}
+                    isSelected={activeCollection === col.id}
+                    onClick={() => handleToggleCollection(col.id)}
+                  />
+                </div>
+              ))}
+
+              {/* See All Tile Button */}
+              <div className="snap-start shrink-0">
+                <button
+                  type="button"
+                  onClick={handleOpenManageCollections}
+                  className="px-5 py-3 rounded-2xl border-2 border-dashed border-ink bg-white/70 hover:bg-white text-xs font-bold text-ink transition-all flex items-center justify-center min-w-[90px] h-[72px] sticker-shadow cursor-pointer focus-ring"
+                >
+                  See all ✦
+                </button>
+              </div>
+            </div>
+
+            {/* FIRST-RUN HOME (Zero Saves) */}
+            {!isVaultLoading && items.length === 0 && !activeCollection && !activeTag && (
+              <section className="bg-white border-2 border-ink rounded-[28px] p-8 sm:p-12 sticker-shadow text-center max-w-xl mx-auto my-8 animate-in fade-in duration-200">
+                <div className="w-16 h-16 rounded-full bg-[#FFEAA7] border-2 border-ink flex items-center justify-center mx-auto mb-4 sticker-shadow">
+                  <span className="text-3xl text-accent">✦</span>
+                </div>
+                <h3 className="font-fraunces text-2xl sm:text-3xl font-bold mb-2">
+                  Send your first reel
+                </h3>
+                <p className="font-sans text-sm text-ink-muted mb-6 leading-relaxed">
+                  Open Instagram and forward any reel or post to <strong>@relore.ai</strong>. We will automatically transcribe, tag, and organize it here.
+                </p>
+
+                <ol className="text-left font-sans text-sm space-y-3 bg-canvas p-5 rounded-2xl border-2 border-ink mb-6">
+                  <li className="flex items-center gap-3">
+                    <span className="w-6 h-6 rounded-full bg-primary-yellow border border-ink flex items-center justify-center text-xs font-bold shrink-0">
+                      1
+                    </span>
+                    <span>Find any reel you like on Instagram</span>
+                  </li>
+                  <li className="flex items-center gap-3">
+                    <span className="w-6 h-6 rounded-full bg-primary-yellow border border-ink flex items-center justify-center text-xs font-bold shrink-0">
+                      2
+                    </span>
+                    <span>Tap Share and select <strong>@relore.ai</strong></span>
+                  </li>
+                  <li className="flex items-center gap-3">
+                    <span className="w-6 h-6 rounded-full bg-primary-yellow border border-ink flex items-center justify-center text-xs font-bold shrink-0">
+                      3
+                    </span>
+                    <span>Watch it appear in your lore in seconds</span>
+                  </li>
+                </ol>
+
+                <div className="flex items-center justify-center gap-2 text-xs font-bold text-[#9A3412]">
+                  <span className="w-2.5 h-2.5 rounded-full bg-accent animate-ping" />
+                  <span>Listening for incoming saves (checking every 4s)...</span>
+                </div>
+              </section>
+            )}
+
+            {/* VAULT GRID */}
+            {(items.length > 0 || isVaultLoading) && (
+              <section className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-fraunces text-xl font-bold text-ink">
+                    {activeTitle
+                      ? `${activeTitle} · ${items.length}`
+                      : activeTag
+                      ? `Tagged #${activeTag} · ${items.length}`
+                      : copy.home.recentlySaved}
+                  </h3>
+                </div>
+
+                {/* Skeleton Loading State (8 cards with fixed aspect ratio, 0 CLS) */}
+                {isVaultLoading && items.length === 0 && (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6">
+                    {Array.from({ length: 8 }).map((_, i) => (
+                      <div
+                        key={i}
+                        className="bg-white border-2 border-ink rounded-[24px] sticker-shadow overflow-hidden flex flex-col h-[340px]"
+                      >
+                        <div className="w-full aspect-[4/5] bg-[#EFE8D8] border-b-2 border-ink animate-pulse" />
+                        <div className="p-4 space-y-2 flex-1">
+                          <div className="h-4 bg-ink/10 rounded-md w-3/4 animate-pulse" />
+                          <div className="h-3 bg-ink/10 rounded-md w-1/2 animate-pulse" />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Populated Grid */}
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6">
+                  {items.map((item) => (
+                    <ReelCard
+                      key={item.vault_entry_id}
+                      item={item}
+                      onClick={() => handleOpenSaveDetail(item.vault_entry_id)}
+                      onSelectTag={handleSelectTag}
+                      onRetry={() => {
+                        if (item.permalink) {
+                          retryMutation.mutate(item.permalink);
+                        }
+                      }}
+                    />
+                  ))}
+                </div>
+
+                {/* Infinite Scroll trigger / Load More */}
+                {hasNextPage && (
+                  <div className="pt-8 text-center">
+                    <Button
+                      variant="secondary"
+                      onClick={() => fetchNextPage()}
+                      isLoading={isFetchingNextPage}
+                    >
+                      {isFetchingNextPage ? 'Loading more saves...' : 'Load more saves'}
+                    </Button>
+                  </div>
+                )}
+              </section>
+            )}
+
+            {/* Error Banner */}
+            {vaultError && (
+              <Banner
+                variant="error"
+                title="Failed to load saves."
+                message="Something went wrong connecting to the lore database. Please try refreshing."
+              />
+            )}
+          </>
         )}
       </main>
 
@@ -562,6 +647,17 @@ export function HomePage() {
           handleCloseManageCollections();
           handleOpenNewCollection();
         }}
+      />
+
+      {/* Ask Layer (?ask=1) */}
+      <AskLayer
+        isOpen={isAskOpen}
+        initialQuery={askInitialQuery || searchQuery || undefined}
+        activeCollectionId={activeCollection}
+        activeCollectionName={activeTitle}
+        onClose={handleCloseAsk}
+        onOpenSaveDetail={handleOpenSaveDetail}
+        onSuccessAction={(msg) => setToastMessage(msg)}
       />
 
       {/* Toast Notification */}

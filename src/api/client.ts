@@ -13,6 +13,7 @@ import {
   SearchResponseSchema,
   ChatResponseSchema,
   RoutineResponseSchema,
+  ConfirmActionsResponseSchema,
   LinkedAccountsResponseSchema,
   type HealthResponse,
   type GenerateLinkingCodeResponse,
@@ -28,6 +29,7 @@ import {
   type SearchResponse,
   type ChatResponse,
   type RoutineResponse,
+  type ConfirmActionsResponse,
 } from './types';
 
 export class ApiError extends Error {
@@ -306,29 +308,49 @@ export class ApiClient {
   }
 
   // 6. Search, Chat, Routine
-  async search(query: string, limit?: number): Promise<SearchResponse> {
-    const q = new URLSearchParams({ q: query });
-    if (limit) q.set('limit', String(limit));
-    const data = await this.request(`/search?${q.toString()}`);
+  async search(query: string, limit?: number, category?: string): Promise<SearchResponse> {
+    const data = await this.request('/search', {
+      method: 'POST',
+      body: JSON.stringify({ query, limit, category }),
+    });
     return SearchResponseSchema.parse(data);
   }
 
   async chat(
     message: string,
-    history?: Array<{ role: 'user' | 'assistant'; content: string }>
+    history?: Array<{ role: 'user' | 'assistant'; content: string }>,
+    collectionId?: string
   ): Promise<ChatResponse> {
     const data = await this.request('/chat', {
       method: 'POST',
-      body: JSON.stringify({ message, history }),
+      body: JSON.stringify({
+        message,
+        history,
+        collection_id: collectionId,
+      }),
       timeoutMs: 30000,
     });
     return ChatResponseSchema.parse(data);
   }
 
-  async routine(goal: string, collectionId?: string): Promise<RoutineResponse> {
+  async confirmChatActions(
+    actions: Array<{
+      type: 'add_to_collection' | 'remove_from_collection';
+      vault_entry_id: string;
+      collection_id: string;
+    }>
+  ): Promise<ConfirmActionsResponse> {
+    const data = await this.request('/chat/actions/confirm', {
+      method: 'POST',
+      body: JSON.stringify({ actions }),
+    });
+    return ConfirmActionsResponseSchema.parse(data);
+  }
+
+  async routine(request: string, areas?: string[]): Promise<RoutineResponse> {
     const data = await this.request('/routine', {
       method: 'POST',
-      body: JSON.stringify({ goal, collection_id: collectionId }),
+      body: JSON.stringify({ request, areas }),
       timeoutMs: 35000,
     });
     return RoutineResponseSchema.parse(data);

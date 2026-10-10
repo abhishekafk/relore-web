@@ -185,40 +185,132 @@ export type CollectionSuggestionsResponse = z.infer<typeof CollectionSuggestions
 // ============================================================================
 // Search, Chat, Routine
 // ============================================================================
+export const SearchResultItemSchema = VaultItemSchema.extend({
+  similarity: z.number().optional(),
+});
+export type SearchResultItem = z.infer<typeof SearchResultItemSchema>;
+
 export const SearchResponseSchema = z.object({
   query: z.string(),
   count: z.number(),
-  results: z.array(VaultItemSchema),
+  results: z.array(SearchResultItemSchema),
 });
 export type SearchResponse = z.infer<typeof SearchResponseSchema>;
 
-export const ChatCitationSchema = z.object({
+export const ChatSourceSchema = z.object({
+  vault_id: z.string().optional(),
   reel_id: z.string(),
   title: z.string(),
   thumbnail_url: z.string().nullable().optional(),
+  permalink: z.string().optional(),
+  category: z.string().nullable().optional(),
 });
-export type ChatCitation = z.infer<typeof ChatCitationSchema>;
+export type ChatSource = z.infer<typeof ChatSourceSchema>;
+export const ChatCitationSchema = ChatSourceSchema;
+export type ChatCitation = ChatSource;
+
+export const ProposedActionSchema = z.object({
+  type: z.enum(['add_to_collection', 'remove_from_collection']),
+  vault_entry_id: z.string(),
+  collection_id: z.string(),
+  reel_title: z.string().optional(),
+  collection_name: z.string().optional(),
+});
+export type ProposedAction = z.infer<typeof ProposedActionSchema>;
 
 export const ChatResponseSchema = z.object({
   answer: z.string(),
-  citations: z.array(ChatCitationSchema).default([]),
+  sources: z.array(ChatSourceSchema).default([]),
+  citations: z.array(ChatSourceSchema).optional(),
+  proposed_actions: z.array(ProposedActionSchema).optional(),
   suggested_followups: z.array(z.string()).optional(),
-});
+}).transform((val) => ({
+  ...val,
+  sources: val.sources && val.sources.length > 0 ? val.sources : (val.citations || []),
+}));
 export type ChatResponse = z.infer<typeof ChatResponseSchema>;
 
+export const ConfirmActionsResponseSchema = z.object({
+  success: z.boolean(),
+  applied_count: z.number().default(0),
+  summary: z.string(),
+  results: z.array(z.any()).optional(),
+});
+export type ConfirmActionsResponse = z.infer<typeof ConfirmActionsResponseSchema>;
+
+export const RoutineResolvedSourceSchema = z.object({
+  vault_id: z.string().optional(),
+  reel_id: z.string().optional(),
+  title: z.string().optional(),
+  thumbnail_url: z.string().nullable().optional(),
+  permalink: z.string().optional(),
+});
+export type RoutineResolvedSource = z.infer<typeof RoutineResolvedSourceSchema>;
+
+export const RoutineItemSchema = z.object({
+  text: z.string(),
+  source_numbers: z.array(z.number()).default([]),
+  from_saves: z.boolean().default(false),
+  sources: z.array(RoutineResolvedSourceSchema).optional(),
+});
+export type RoutineItem = z.infer<typeof RoutineItemSchema>;
+
+export const RoutineSectionSchema = z.object({
+  label: z.string(),
+  time_of_day: z.string().nullable().optional(),
+  items: z.array(RoutineItemSchema).default([]),
+});
+export type RoutineSection = z.infer<typeof RoutineSectionSchema>;
+
 export const RoutineStepSchema = z.object({
-  step_number: z.number(),
-  title: z.string(),
-  description: z.string(),
+  step_number: z.number().optional(),
+  title: z.string().optional(),
+  description: z.string().optional(),
   from_saves: z.boolean().default(false),
   source_reel_id: z.string().nullable().optional(),
 });
 export type RoutineStep = z.infer<typeof RoutineStepSchema>;
 
 export const RoutineResponseSchema = z.object({
-  routine_title: z.string(),
-  steps: z.array(RoutineStepSchema),
+  title: z.string().optional(),
+  routine_title: z.string().optional(),
+  summary: z.string().optional(),
+  sections: z.array(RoutineSectionSchema).optional(),
+  steps: z.array(RoutineStepSchema).optional(),
+  gaps: z.array(z.string()).optional(),
   gaps_note: z.string().nullable().optional(),
+  disclaimer: z.string().default('Generated based on your personal lore. Always consult professionals for health, fitness, or financial guidance.'),
+}).transform((val) => {
+  const title = val.title || val.routine_title || 'Your Personalized Routine';
+  let sections = val.sections;
+  if (!sections || sections.length === 0) {
+    if (val.steps && val.steps.length > 0) {
+      sections = [
+        {
+          label: 'Daily Protocol',
+          time_of_day: null,
+          items: val.steps.map((s, idx) => ({
+            text: s.description || s.title || `Step ${idx + 1}`,
+            source_numbers: s.source_reel_id ? [1] : [],
+            from_saves: s.from_saves,
+            sources: s.source_reel_id
+              ? [{ reel_id: s.source_reel_id, title: s.title, thumbnail_url: null, permalink: '' }]
+              : undefined,
+          })),
+        },
+      ];
+    } else {
+      sections = [];
+    }
+  }
+  const gaps = val.gaps || (val.gaps_note ? [val.gaps_note] : []);
+  return {
+    title,
+    summary: val.summary,
+    sections,
+    gaps,
+    disclaimer: val.disclaimer,
+  };
 });
 export type RoutineResponse = z.infer<typeof RoutineResponseSchema>;
 

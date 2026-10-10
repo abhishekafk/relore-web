@@ -20,7 +20,14 @@ export function AskBar({
   onChange,
   className = '',
 }: AskBarProps) {
+  const [prevDefault, setPrevDefault] = useState(defaultValue);
   const [internalValue, setInternalValue] = useState(defaultValue);
+
+  if (defaultValue !== prevDefault) {
+    setPrevDefault(defaultValue);
+    setInternalValue(defaultValue);
+  }
+
   const currentVal = value !== undefined ? value : internalValue;
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -44,9 +51,7 @@ export function AskBar({
   };
 
   const handleAskClick = () => {
-    if (currentVal.trim()) {
-      onAsk?.(currentVal.trim());
-    }
+    onAsk?.(currentVal.trim());
   };
 
   return (

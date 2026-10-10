@@ -4,7 +4,6 @@ import {
   mockVaultItems,
   mockSuggestions,
   mockChatCitations,
-  mockRoutineSteps,
 } from './fixtures';
 
 export const handlers = [
@@ -245,10 +244,48 @@ export const handlers = [
     });
   }),
 
-  // Search
+  // Search (Supports both POST /search and GET /search)
+  http.post('*/search', async ({ request }) => {
+    const body = (await request.json()) as { query?: string; category?: string; limit?: number };
+    const query = (body?.query || '').toLowerCase().trim();
+
+    if (query.includes('rate-limit')) {
+      return HttpResponse.json(
+        { error: 'Search rate limit exceeded. Please try again shortly.' },
+        { status: 429, headers: { 'Retry-After': '60' } }
+      );
+    }
+
+    const matches = mockVaultItems.filter((item) => {
+      const matchText =
+        item.title?.toLowerCase().includes(query) ||
+        item.summary.some((s) => s.toLowerCase().includes(query)) ||
+        item.tags.some((t) => t.toLowerCase().includes(query));
+      if (!matchText && query.length > 0) return false;
+      if (body?.category && item.category !== body.category) return false;
+      return true;
+    });
+
+    const limit = body?.limit || 20;
+    const results = matches.slice(0, limit);
+
+    return HttpResponse.json({
+      query: body?.query || '',
+      count: results.length,
+      results,
+    });
+  }),
+
   http.get('*/search', ({ request }) => {
     const url = new URL(request.url);
     const query = (url.searchParams.get('q') || '').toLowerCase();
+
+    if (query.includes('rate-limit')) {
+      return HttpResponse.json(
+        { error: 'Search rate limit exceeded. Please try again shortly.' },
+        { status: 429, headers: { 'Retry-After': '60' } }
+      );
+    }
 
     const matches = mockVaultItems.filter(
       (item) =>
@@ -266,14 +303,48 @@ export const handlers = [
 
   // Chat
   http.post('*/chat', async ({ request }) => {
-    const body = (await request.json()) as { message?: string };
+    const body = (await request.json()) as {
+      message?: string;
+      collection_id?: string;
+      history?: Array<{ role: string; content: string }>;
+    };
     const message = body?.message || '';
+
+    if (message.toLowerCase().includes('rate-limit')) {
+      return HttpResponse.json(
+        { error: 'AI question rate limit reached. Please wait a minute.' },
+        { status: 429, headers: { 'Retry-After': '60' } }
+      );
+    }
+
+    // Proposed actions trigger
+    if (
+      message.toLowerCase().includes('organize') ||
+      message.toLowerCase().includes('action') ||
+      message.toLowerCase().includes('sort')
+    ) {
+      return HttpResponse.json({
+        answer:
+          'I reviewed your saves and found 1 reel that belongs in your Hair collection [1]. Would you like me to organize it for you?',
+        sources: mockChatCitations,
+        proposed_actions: [
+          {
+            type: 'add_to_collection',
+            vault_entry_id: 've-001',
+            collection_id: 'sys-mens-hair',
+            reel_title: 'Loose Perm Hair Transformation for Flat and Straight Hair',
+            collection_name: "Men's Hair",
+          },
+        ],
+        suggested_followups: ['Yes, organize my reels', 'What other hairstyles do I have?'],
+      });
+    }
 
     if (message.toLowerCase().includes('perm') || message.toLowerCase().includes('hair')) {
       return HttpResponse.json({
         answer:
-          'Based on your saved reels, a loose perm Korean flow style adds volume to straight flat hair using wide rods. You can maintain it with a sea salt spray and regular moisturizing leave-in conditioner.',
-        citations: mockChatCitations,
+          'Based on your saved reels [1], a loose perm Korean flow style adds volume to straight flat hair using wide rods. You can maintain it with a sea salt spray and regular moisturizing leave-in conditioner.',
+        sources: mockChatCitations,
         suggested_followups: [
           'What styling products were recommended?',
           'How often should I wash permed hair?',
@@ -282,22 +353,82 @@ export const handlers = [
     }
 
     return HttpResponse.json({
-      answer: `Here is what I found in your personal lore regarding "${message}". You have multiple saved ideas that can be combined into a personal routine.`,
-      citations: mockChatCitations,
-      suggested_followups: ['Create a routine from these saves'],
+      answer: `Here is what I found in your personal lore regarding "${message}" [1]. You have multiple saved ideas that can be combined into a personal routine.`,
+      sources: mockChatCitations,
+      suggested_followups: ['Create a routine from these saves', 'Show related tags'],
+    });
+  }),
+
+  // Confirm Chat Actions
+  http.post('*/chat/actions/confirm', async ({ request }) => {
+    const body = (await request.json()) as {
+      actions?: Array<{ type: string; vault_entry_id: string; collection_id: string }>;
+    };
+    const count = body?.actions?.length || 0;
+    return HttpResponse.json({
+      success: true,
+      applied_count: count,
+      summary: `Successfully applied ${count} collection changes to your lore ✦`,
     });
   }),
 
   // Routine
   http.post('*/routine', async ({ request }) => {
-    const body = (await request.json()) as { goal?: string };
-    const goal = body?.goal || 'Skincare Routine';
+    const body = (await request.json()) as { request?: string; goal?: string; areas?: string[] };
+    const promptText = body?.request || body?.goal || 'Skincare Routine';
+
+    if (promptText.toLowerCase().includes('rate-limit')) {
+      return HttpResponse.json(
+        { error: 'Routine generator limit reached. Please wait a moment.' },
+        { status: 429, headers: { 'Retry-After': '60' } }
+      );
+    }
 
     return HttpResponse.json({
-      routine_title: `Daily Protocol: ${goal}`,
-      steps: mockRoutineSteps,
-      gaps_note:
-        'Note: Step 3 (Moisturizer & SPF) was suggested by Relore to complete the sequence, as no specific sunscreen reel was found in your saves.',
+      title: `Daily Protocol: ${promptText}`,
+      summary: 'A structured, personalized routine synthesized directly from your saved lore.',
+      sections: [
+        {
+          label: 'Morning Protocol',
+          time_of_day: 'morning',
+          items: [
+            {
+              text: 'Wash with lukewarm water using a ceramide-based cleanser without stripping natural oils [1].',
+              source_numbers: [1],
+              from_saves: true,
+              sources: [
+                {
+                  reel_id: 'reel-001',
+                  title: 'Loose Perm Hair Transformation for Flat and Straight Hair',
+                  thumbnail_url: 'https://images.unsplash.com/photo-1622286342621-4bd786c2447c?auto=format&fit=crop&w=600&q=80',
+                  permalink: 'https://www.instagram.com/reel/A8xYz67kLmM/',
+                },
+              ],
+            },
+            {
+              text: 'Pat 3-4 drops of hyaluronic hydrating serum gently into skin while still damp.',
+              source_numbers: [],
+              from_saves: true,
+            },
+          ],
+        },
+        {
+          label: 'Evening Protocol',
+          time_of_day: 'evening',
+          items: [
+            {
+              text: 'Lock in hydration with an occlusive moisture cream, then apply broad-spectrum sunscreen.',
+              source_numbers: [],
+              from_saves: false,
+            },
+          ],
+        },
+      ],
+      gaps: [
+        'Relore filled in the evening moisturizer step as no direct sunscreen reel was found in your saves.',
+      ],
+      disclaimer:
+        'Generated based on your personal lore. Always consult certified dermatologists or healthcare professionals for personalized skin treatments.',
     });
   }),
 ];
