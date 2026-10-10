@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
@@ -57,6 +58,42 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
+function DevLoginRoute() {
+  const { mockSetUser } = useAuth();
+
+  useEffect(() => {
+    mockSetUser({
+      id: 'usr-mock-123',
+      email: 'abhi@example.com',
+      user_metadata: {
+        full_name: 'Abhi',
+        avatar_url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&q=80',
+        onboarded: true,
+      },
+    });
+  }, [mockSetUser]);
+
+  return <Navigate to="/app" replace />;
+}
+
+function DevOnboardRoute() {
+  const { mockSetUser } = useAuth();
+
+  useEffect(() => {
+    mockSetUser({
+      id: 'usr-mock-123',
+      email: 'abhi@example.com',
+      user_metadata: {
+        full_name: 'Abhi',
+        avatar_url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&q=80',
+        onboarded: false,
+      },
+    });
+  }, [mockSetUser]);
+
+  return <Navigate to="/welcome/connect" replace />;
+}
+
 export default function App() {
   return (
     <ErrorBoundary>
@@ -94,6 +131,8 @@ export default function App() {
               <Route path="/privacy" element={<PrivacyPage />} />
               <Route path="/share" element={<SharePage />} />
               <Route path="/dev/components" element={<DevGallery />} />
+              <Route path="/dev/login" element={<DevLoginRoute />} />
+              <Route path="/dev/onboard" element={<DevOnboardRoute />} />
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
             <ReloadPrompt />

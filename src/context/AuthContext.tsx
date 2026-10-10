@@ -26,18 +26,19 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
-const isMockMode = import.meta.env.VITE_USE_MOCKS === 'true';
+const isMockMode =
+  import.meta.env.VITE_USE_MOCKS === 'true' ||
+  !import.meta.env.VITE_SUPABASE_URL ||
+  import.meta.env.VITE_SUPABASE_URL.includes('placeholder');
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<ReloreUser | null>(() => {
-    if (isMockMode) {
-      const stored = localStorage.getItem('relore_mock_user');
-      if (stored) {
-        try {
-          return JSON.parse(stored);
-        } catch {
-          return null;
-        }
+    const stored = localStorage.getItem('relore_mock_user');
+    if (stored) {
+      try {
+        return JSON.parse(stored);
+      } catch {
+        return null;
       }
     }
     return null;
