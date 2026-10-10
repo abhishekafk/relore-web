@@ -7,15 +7,15 @@ const __dirname = path.dirname(__filename);
 const webRoot = path.resolve(__dirname, '..');
 const headersPath = path.join(webRoot, 'public/_headers');
 const redirectsPath = path.join(webRoot, 'public/_redirects');
+const wranglerPath = path.join(webRoot, 'wrangler.jsonc');
 const reportsDir = path.join(webRoot, 'reports/phase8');
 
 if (!fs.existsSync(reportsDir)) {
   fs.mkdirSync(reportsDir, { recursive: true });
 }
 
-console.log('=== RELORE-WEB SECURITY HEADERS AUDIT ===');
+console.log('=== RELORE-WEB SECURITY HEADERS & ROUTING AUDIT ===');
 const headersContent = fs.readFileSync(headersPath, 'utf8');
-const redirectsContent = fs.readFileSync(redirectsPath, 'utf8');
 
 const checks = [
   { header: 'X-Frame-Options', required: 'DENY' },
@@ -36,12 +36,23 @@ checks.forEach((c) => {
   if (!matches) allPassed = false;
 });
 
-const redirectsPass = redirectsContent.includes('/*') && redirectsContent.includes('/index.html');
-console.log(`[REDIRECTS CHECK] SPA wildcard fallback: ${redirectsPass ? 'PASS' : 'FAIL'}`);
-results.push(`SPA Redirects Fallback: ${redirectsPass ? 'PASS' : 'FAIL'}`);
+let redirectsContent = 'Native SPA routing handled via wrangler.jsonc';
+let redirectsPass = false;
+
+if (fs.existsSync(wranglerPath)) {
+  const wranglerContent = fs.readFileSync(wranglerPath, 'utf8');
+  redirectsPass = wranglerContent.includes('"not_found_handling": "single-page-application"');
+  console.log(`[SPA ROUTING CHECK] Wrangler single-page-application: ${redirectsPass ? 'PASS' : 'FAIL'}`);
+  results.push(`SPA Routing (wrangler.jsonc): ${redirectsPass ? 'PASS' : 'FAIL'}`);
+} else if (fs.existsSync(redirectsPath)) {
+  redirectsContent = fs.readFileSync(redirectsPath, 'utf8');
+  redirectsPass = redirectsContent.includes('/*') && redirectsContent.includes('/index.html');
+  console.log(`[REDIRECTS CHECK] SPA wildcard fallback: ${redirectsPass ? 'PASS' : 'FAIL'}`);
+  results.push(`SPA Redirects Fallback: ${redirectsPass ? 'PASS' : 'FAIL'}`);
+}
 
 const logOutput = `================================================================================
-RELORE SECURITY HEADERS & REDIRECTS AUDIT (PRD Section 9 & Phase 8 Gate)
+RELORE SECURITY HEADERS & ROUTING AUDIT (PRD Section 9 & Phase 8 Gate)
 Audit Timestamp: ${new Date().toISOString()}
 ================================================================================
 
@@ -51,10 +62,10 @@ ${results.join('\n')}
 2. _HEADERS FILE CONTENT:
 ${headersContent}
 
-3. _REDIRECTS FILE CONTENT:
+3. SPA ROUTING CONFIG:
 ${redirectsContent}
 
-OVERALL HEADERS AUDIT: ${allPassed && redirectsPass ? 'PASSED' : 'FAILED'}
+OVERALL HEADERS & ROUTING AUDIT: ${allPassed && redirectsPass ? 'PASSED' : 'FAILED'}
 `;
 
 fs.writeFileSync(path.join(reportsDir, 'headers_test.txt'), logOutput);
