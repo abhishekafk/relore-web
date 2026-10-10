@@ -1,0 +1,62 @@
+================================================================================
+RELORE PHASE 8: LIVE SMOKE TEST AGAINST PRODUCTION RAILWAY BACKEND
+Timestamp: 2026-10-10T15:39:04.921Z
+Target API: https://content-pipeline-production-c701.up.railway.app
+================================================================================
+
+1. Creating throwaway user in Supabase Auth: throwaway_smoke_1791646744922@relore-smoke.internal
+   Created user ID: 2df7dfad-c341-4699-9e00-9c35efe124eb
+
+2. Signing in via Supabase Auth to obtain real JWT...
+   Acquired real JWT: eyJhbGciOiJFUzI...R18n6kHVWg (length: 903)
+
+3. Starting frontend server with live API connection (VITE_USE_MOCKS=false)...
+   Frontend running at: http://localhost:5183
+
+4. Launching browser and navigating with authenticated session...
+   Page loaded successfully. Title: "Relore"
+   Captured live browser session screenshot: C:\relore-main\relore-web\reports\phase8\live_smoke_app.png
+
+5. Calling real API: GET /collections
+   Status: 200 OK
+   Collections returned: 15
+
+6. Calling real API: GET /vault
+   Status: 200 OK
+   Vault items: 0
+
+7. Calling real API: POST /reels/import
+   Status: 200 OK
+   Response: {"reel_id":"fa5b59e0-aff3-4895-aa06-3e20426b303f","status":"ready","already_saved":false,"message":"Added to your lore ✦"}
+
+8. Calling real API: POST /search
+   Status: 200 OK
+   Search results returned: 1
+
+9. Calling real API: POST /chat (1 call)
+   Status: 200 OK
+   Assistant answer preview: "Based on your saved reels, there is no information about that...."
+
+10. Calling real API: POST /routine (1 call)
+   Status: 200 OK
+   Routine title: "Morning Hair Styling and Hydration Routine"
+   Routine sections returned: 4
+
+11. Deleting throwaway user via real DELETE /account API...
+   DELETE /account status: 200 OK
+   Response: {"success":true,"message":"Account and associated personal lore successfully deleted"}
+
+12. Proving throwaway user is permanently deleted from Supabase Auth...
+   PROOF CONFIRMED: User 2df7dfad-c341-4699-9e00-9c35efe124eb does not exist (Result: User not found)
+
+13. Querying Neon DB AI usage log to verify total spend is strictly under cap...
+   Total AI calls logged: 940
+   Total AI spend to date: $0.815142 USD
+   Hard Cap: $1.70 USD
+   Spend verification: PASSED ($0.815142 < $1.70, remaining budget: $0.8849)
+
+================================================================================
+>>> LIVE SMOKE TEST COMPLETE: 100% SUCCESS <<<
+All live endpoints verified against production Railway backend with zero downtime.
+Throwaway user created, exercised, and completely deleted with proof.
+================================================================================
