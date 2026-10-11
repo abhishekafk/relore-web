@@ -16,6 +16,8 @@ import { SharePage } from './pages/SharePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { DevGallery } from './pages/DevGallery';
 import { ReloadPrompt } from './components/common/ReloadPrompt';
+import { AdminLoginPage } from './pages/admin/AdminLoginPage';
+import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
 
 function RootRoute() {
   const { isAuthenticated, isLoading, user } = useAuth();
@@ -130,6 +132,8 @@ export default function App() {
               <Route path="/terms" element={<TermsPage />} />
               <Route path="/privacy" element={<PrivacyPage />} />
               <Route path="/share" element={<SharePage />} />
+              <Route path="/admin-login" element={<AdminLoginPage />} />
+              <Route path="/admin" element={<AdminDashboardPage />} />
               <Route path="/dev/components" element={<DevGallery />} />
               <Route path="/dev/login" element={<DevLoginRoute />} />
               <Route path="/dev/onboard" element={<DevOnboardRoute />} />
