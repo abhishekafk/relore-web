@@ -286,10 +286,20 @@ export function HomePage() {
     });
   };
 
+  const handleOpenFolder = (colId: string) => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set('collections', '1');
+      next.set('c', colId);
+      return next;
+    });
+  };
+
   const handleCloseManageCollections = () => {
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
       next.delete('collections');
+      next.delete('c');
       return next;
     });
   };
@@ -420,15 +430,16 @@ export function HomePage() {
 
           {/* Profile & Actions */}
           <div className="flex items-center gap-2 sm:gap-3">
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={handleOpenAddLink}
-              leftIcon={<Plus className="w-4 h-4" />}
-              className="hidden lg:inline-flex"
-            >
-              {copy.home.addSaveButton}
-            </Button>
+            <div className="hidden lg:block">
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={handleOpenAddLink}
+                leftIcon={<Plus className="w-4 h-4" />}
+              >
+                {copy.home.addSaveButton}
+              </Button>
+            </div>
 
             <button
               type="button"
@@ -521,7 +532,7 @@ export function HomePage() {
                     categoryKey={col.system_category}
                     reelCount={col.reel_count}
                     isSelected={activeCollection === col.id}
-                    onClick={() => handleToggleCollection(col.id)}
+                    onClick={() => handleOpenFolder(col.id)}
                   />
                 </div>
               ))}
@@ -760,18 +771,13 @@ export function HomePage() {
       <ManageCollectionsLayer
         isOpen={isCollectionsOpen}
         onClose={handleCloseManageCollections}
-        onSelectCollection={(colId) => {
-          setSearchParams((prev) => {
-            const next = new URLSearchParams(prev);
-            next.delete('collections');
-            next.set('c', colId);
-            return next;
-          });
-        }}
+        initialCollectionId={activeCollection}
         onOpenCreateNew={() => {
           handleCloseManageCollections();
           handleOpenNewCollection();
         }}
+        onOpenSaveDetail={handleOpenSaveDetail}
+        onOpenAddSave={() => handleOpenAddLink()}
       />
 
       {/* Ask Layer (?ask=1) */}
