@@ -27,10 +27,7 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 const isMockMode =
-  import.meta.env.VITE_USE_MOCKS === 'true' ||
-  (!import.meta.env.PROD &&
-    (!import.meta.env.VITE_SUPABASE_URL ||
-      import.meta.env.VITE_SUPABASE_URL.includes('placeholder')));
+  import.meta.env.VITE_USE_MOCKS === 'true' && !import.meta.env.PROD;
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<ReloreUser | null>(() => {

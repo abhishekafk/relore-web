@@ -5,9 +5,7 @@ import App from './App.tsx';
 
 async function prepareApp(): Promise<void> {
   const shouldMock =
-    import.meta.env.VITE_USE_MOCKS === 'true' ||
-    !import.meta.env.VITE_SUPABASE_URL ||
-    import.meta.env.VITE_SUPABASE_URL.includes('placeholder');
+    import.meta.env.VITE_USE_MOCKS === 'true' && !import.meta.env.PROD;
 
   if (shouldMock) {
     const { enableMocking } = await import('./mocks/browser');

@@ -56,7 +56,10 @@ export class ApiClient {
   private customToken: string | null = null;
 
   constructor(baseUrl?: string) {
-    this.baseUrl = baseUrl || import.meta.env.VITE_API_URL || 'http://localhost:3000';
+    this.baseUrl =
+      baseUrl ||
+      import.meta.env.VITE_API_URL ||
+      'https://content-pipeline-production-c701.up.railway.app';
     // Remove trailing slash if present
     this.baseUrl = this.baseUrl.replace(/\/+$/, '');
   }
