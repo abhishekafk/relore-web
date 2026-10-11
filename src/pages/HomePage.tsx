@@ -159,6 +159,11 @@ export function HomePage() {
   }, [vaultInfiniteData]);
 
   const collections: CollectionItem[] = collectionsData?.collections || [];
+  const visibleCollections = useMemo(() => {
+    return collections.filter(
+      (col) => col.reel_count > 0 || col.type === 'custom' || col.id === activeCollection
+    );
+  }, [collections, activeCollection]);
   const totalSaves = vaultInfiniteData?.pages[0]?.pagination.total ?? items.length;
   const firstName = user?.user_metadata?.full_name?.split(' ')[0] || 'there';
 
@@ -495,7 +500,7 @@ export function HomePage() {
               </div>
 
               {/* Collections List */}
-              {collections.map((col) => (
+              {visibleCollections.map((col) => (
                 <div key={col.id} className="snap-start shrink-0">
                   <CollectionTile
                     id={col.id}
