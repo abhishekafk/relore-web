@@ -383,7 +383,32 @@ export function ProfileSettingsLayer({
             </p>
           </div>
 
-          {/* 5. Danger Zone */}
+          {/* 5. Sign Out */}
+          <div className="bg-white border-2 border-ink rounded-[24px] p-5 sticker-shadow flex items-center justify-between gap-4">
+            <div className="space-y-0.5 min-w-0">
+              <h3 className="font-fraunces font-bold text-base text-ink flex items-center gap-2">
+                <span>{copy.profile.signOut}</span>
+              </h3>
+              <p className="text-xs text-ink-muted">
+                Log out of your Relore account on this device
+              </p>
+            </div>
+
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                onClose();
+                signOut();
+              }}
+              leftIcon={<LogOut className="w-3.5 h-3.5" />}
+              className="shrink-0"
+            >
+              {copy.profile.signOut}
+            </Button>
+          </div>
+
+          {/* 6. Danger Zone */}
           <div className="bg-[#FFF8F7] border-2 border-[#B91C1C] rounded-[24px] p-5 sticker-shadow space-y-3">
             <div className="flex items-center gap-2 text-[#B91C1C]">
               <ShieldAlert className="w-4 h-4 shrink-0" />
@@ -406,27 +431,6 @@ export function ProfileSettingsLayer({
               {copy.profile.deleteAccount}
             </Button>
           </div>
-        </div>
-
-        {/* Footer Actions */}
-        <div className="p-4 sm:px-6 sm:pt-6 pb-28 sm:pb-28 lg:pb-6 border-t-2 border-ink bg-white flex items-center justify-between shrink-0">
-          <Button
-            variant="ghost"
-            onClick={onClose}
-          >
-            Close
-          </Button>
-
-          <Button
-            variant="secondary"
-            onClick={() => {
-              onClose();
-              signOut();
-            }}
-            leftIcon={<LogOut className="w-4 h-4" />}
-          >
-            {copy.profile.signOut}
-          </Button>
         </div>
       </div>
 
