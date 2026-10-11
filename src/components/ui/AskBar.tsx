@@ -8,6 +8,7 @@ interface AskBarProps {
   onSearch?: (query: string) => void;
   onAsk?: (question: string) => void;
   onChange?: (val: string) => void;
+  onClear?: () => void;
   className?: string;
 }
 
@@ -18,6 +19,7 @@ export function AskBar({
   onSearch,
   onAsk,
   onChange,
+  onClear,
   className = '',
 }: AskBarProps) {
   const [prevDefault, setPrevDefault] = useState(defaultValue);
@@ -48,6 +50,7 @@ export function AskBar({
   const handleClear = () => {
     if (value === undefined) setInternalValue('');
     onChange?.('');
+    onClear?.();
   };
 
   const handleAskClick = () => {

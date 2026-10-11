@@ -167,9 +167,14 @@ export function SearchResultsView({
               ? "You've made too many search queries. Please wait a bit before searching again."
               : 'Could not connect to knowledge search. Please check your connection and retry.'}
           </p>
-          <Button variant="secondary" onClick={() => refetch()}>
-            Try again
-          </Button>
+          <div className="flex items-center justify-center gap-3 pt-2 flex-wrap">
+            <Button variant="secondary" onClick={() => refetch()}>
+              Try again
+            </Button>
+            <Button variant="primary" onClick={onClearSearch}>
+              Back to all saves
+            </Button>
+          </div>
         </div>
       )}
 

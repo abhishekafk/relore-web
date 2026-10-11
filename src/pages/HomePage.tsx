@@ -311,10 +311,12 @@ export function HomePage() {
   };
 
   const handleSearch = (q: string) => {
-    if (!q.trim()) return;
+    const trimmed = q.trim();
+    if (!trimmed) return;
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
-      next.set('q', q.trim());
+      if (next.get('q') === trimmed) return prev;
+      next.set('q', trimmed);
       return next;
     });
   };
@@ -396,7 +398,14 @@ export function HomePage() {
       <header className="sticky top-0 z-30 bg-canvas/90 backdrop-blur-md border-b-2 border-ink px-4 sm:px-8 py-3">
         <h1 className="sr-only">Relore - Personal Reel Vault & Lore</h1>
         <div className="flex items-center justify-between gap-3">
-          <Wordmark size="md" />
+          <button
+            type="button"
+            onClick={() => setSearchParams({})}
+            className="cursor-pointer focus-ring rounded-lg text-left inline-flex items-center"
+            aria-label="Go to home"
+          >
+            <Wordmark size="md" />
+          </button>
 
           {/* Desktop/Tablet Global AskBar */}
           <div className="hidden sm:block flex-1 max-w-xl mx-auto">
@@ -405,6 +414,7 @@ export function HomePage() {
               placeholder={copy.home.searchPlaceholder}
               onSearch={handleSearch}
               onAsk={handleOpenAsk}
+              onClear={handleClearSearch}
             />
           </div>
 
@@ -439,6 +449,7 @@ export function HomePage() {
             placeholder={copy.home.searchPlaceholder}
             onSearch={handleSearch}
             onAsk={handleOpenAsk}
+            onClear={handleClearSearch}
           />
         </div>
       </header>
@@ -488,16 +499,18 @@ export function HomePage() {
 
             {/* Tile Row: Pinned Inbox First, User Intent, System Categories, See all */}
             <div className="flex items-center gap-3 overflow-x-auto pb-3 pt-1 scrollbar-none snap-x snap-mandatory">
-              {/* Pinned Inbox */}
-              <div className="snap-start shrink-0">
-                <CollectionTile
-                  id="inbox"
-                  name="Inbox"
-                  reelCount={inboxCount}
-                  isSelected={activeCollection === 'inbox'}
-                  onClick={() => handleToggleCollection('inbox')}
-                />
-              </div>
+              {/* Pinned Inbox - shown only if there are items needing attention */}
+              {(inboxCount > 0 || activeCollection === 'inbox') && (
+                <div className="snap-start shrink-0">
+                  <CollectionTile
+                    id="inbox"
+                    name="Inbox"
+                    reelCount={inboxCount}
+                    isSelected={activeCollection === 'inbox'}
+                    onClick={() => handleToggleCollection('inbox')}
+                  />
+                </div>
+              )}
 
               {/* Collections List */}
               {visibleCollections.map((col) => (

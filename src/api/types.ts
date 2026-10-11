@@ -99,8 +99,11 @@ export const VaultItemSchema = z.object({
   thumbnail_url: z.string().nullable().optional(),
   media_type: z.enum(['video', 'carousel']).nullable().optional(),
   slide_count: z.number().nullable().optional(),
-  video_metadata: VideoMetadataSchema,
-  created_at: z.union([z.string(), z.date()]).transform((v) => (typeof v === 'string' ? v : v.toISOString())),
+  video_metadata: VideoMetadataSchema.optional().nullable(),
+  created_at: z.preprocess(
+    (v) => v || new Date().toISOString(),
+    z.union([z.string(), z.date()]).transform((v) => (typeof v === 'string' ? v : v.toISOString()))
+  ),
   processed_at: z.union([z.string(), z.date()]).transform((v) => (typeof v === 'string' ? v : v.toISOString())).nullable().optional(),
   collections: z.preprocess(
     (v) => (Array.isArray(v) ? v : []),
@@ -210,7 +213,10 @@ export type CollectionSuggestionsResponse = z.infer<typeof CollectionSuggestions
 // Search, Chat, Routine
 // ============================================================================
 export const SearchResultItemSchema = VaultItemSchema.extend({
-  similarity: z.number().optional(),
+  similarity: z.preprocess(
+    (v) => (v !== undefined && v !== null ? Number(v) : undefined),
+    z.number().optional()
+  ),
 });
 export type SearchResultItem = z.infer<typeof SearchResultItemSchema>;
 
