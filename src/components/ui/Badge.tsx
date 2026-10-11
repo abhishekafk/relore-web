@@ -17,7 +17,7 @@ export function Badge({
     'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold font-sans border-2 border-ink select-none';
 
   const variantClasses = {
-    default: 'bg-canvas-card text-ink',
+    default: 'bg-white text-ink',
     accent: 'bg-[#C2410C] text-white',
     pastel: 'text-ink',
     dark: 'bg-deepgreen text-canvas',

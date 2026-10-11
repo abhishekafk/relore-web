@@ -11,6 +11,7 @@
 
 @theme {
   --color-canvas: var(--canvas);
+  --color-canvas-card: var(--canvas-card);
   --color-ink: var(--ink);
   --color-ink-secondary: var(--ink-secondary);
   --color-ink-tertiary: var(--ink-tertiary);

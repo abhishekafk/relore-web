@@ -69,7 +69,13 @@ export function NewCollectionDialog({
       isLoading={createMutation.isPending}
       onConfirm={handleConfirm}
     >
-      <div className="space-y-4 py-2">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          handleConfirm();
+        }}
+        className="space-y-4 py-2"
+      >
         <Input
           label="Collection Name"
           placeholder="e.g. Pasta Recipes"
@@ -88,7 +94,7 @@ export function NewCollectionDialog({
           value={description}
           onChange={(e) => setDescription(e.target.value)}
         />
-      </div>
+      </form>
     </Dialog>
   );
 }

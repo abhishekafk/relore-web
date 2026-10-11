@@ -1,4 +1,4 @@
-﻿:root {
+:root {
   /* Core Brand Tokens */
   --canvas: #FBF5E9;
   --ink: #2A2623;
@@ -21,6 +21,7 @@
   --surface-card-subtle: #FDF9F2;
   --surface-input: #FFFFFF;
   --surface-muted: #EFE7D8;
+  --canvas-card: #FFFFFF;
   --ink-secondary: #5C554F;
   --ink-tertiary: #8B837B;
 

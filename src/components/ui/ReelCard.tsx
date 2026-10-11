@@ -179,7 +179,7 @@ export function ReelCard({ item, onClick, onRetry, onSelectTag, className = '' }
                   }
                 }}
                 className={`text-[10px] font-bold px-2 py-0.5 rounded-full bg-canvas border border-ink text-ink-muted transition-colors ${
-                  onSelectTag ? 'hover:bg-canvas-card hover:text-ink cursor-pointer' : ''
+                  onSelectTag ? 'hover:bg-white hover:text-ink cursor-pointer' : ''
                 }`}
               >
                 #{tag}

@@ -82,7 +82,13 @@ export function AddLinkDialog({ isOpen, onClose, onSuccess, initialUrl = '' }: A
       isLoading={importMutation.isPending}
       onConfirm={handleSubmit}
     >
-      <div className="space-y-4 py-2">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          handleSubmit();
+        }}
+        className="space-y-4 py-2"
+      >
         <Input
           type="url"
           label="Instagram Link"
@@ -100,7 +106,7 @@ export function AddLinkDialog({ isOpen, onClose, onSuccess, initialUrl = '' }: A
         <p className="text-xs text-ink-muted leading-relaxed">
           Tip: You can also DM reels directly to <strong className="text-ink">@relore.ai</strong> on Instagram to save them instantly.
         </p>
-      </div>
+      </form>
     </Dialog>
   );
 }
