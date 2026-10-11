@@ -18,7 +18,7 @@ export function LandingCtaBanner({ onSignIn, isLoading = false }: LandingCtaBann
               <div className="mb-2 rotate-[-3deg] select-none self-center lg:self-start">
                 <span className="font-caveat font-bold text-lg sm:text-xl text-[#E06D53] tracking-wide inline-flex items-center gap-1.5">
                   <span>Less scrolling. More doing.</span>
-                  <span className="text-xl">&swarr;</span>
+                  <span className="text-xl">↙</span>
                 </span>
               </div>
               <div className="w-full max-w-[280px] sm:max-w-[340px]">

@@ -32,7 +32,7 @@ export function LandingAskLore() {
               <div className="self-end mb-2 rotate-[-2deg] select-none">
                 <span className="font-caveat font-bold text-base sm:text-xl text-[#E06D53] tracking-wide inline-flex items-center gap-1.5">
                   <span>Your saves know the answer.</span>
-                  <span className="text-xl">&swarr;</span>
+                  <span className="text-xl">↙</span>
                 </span>
               </div>
 
