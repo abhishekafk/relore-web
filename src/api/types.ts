@@ -72,24 +72,33 @@ export type ImportantTimestamp = z.infer<typeof ImportantTimestampSchema>;
 
 export const VaultItemSchema = z.object({
   vault_entry_id: z.string(),
-  saved_at: z.string(),
+  saved_at: z.union([z.string(), z.date()]).transform((v) => (typeof v === 'string' ? v : v.toISOString())),
   source: z.string().default('share_sheet'),
   reel_id: z.string(),
   instagram_media_id: z.string().nullable().optional(),
   permalink: z.string(),
-  status: z.enum(['ready', 'pending', 'running', 'failed']),
+  status: z.enum(['ready', 'pending', 'processing', 'running', 'failed']).default('ready'),
   failure_reason: z.string().nullable().optional(),
   title: z.string().nullable().optional(),
-  summary: z.array(z.string()).default([]),
+  summary: z.preprocess(
+    (v) => (Array.isArray(v) ? v : typeof v === 'string' ? [v] : []),
+    z.array(z.string()).default([])
+  ),
   category: z.string().nullable().optional(),
-  tags: z.array(z.string()).default([]),
+  tags: z.preprocess(
+    (v) => (Array.isArray(v) ? v : typeof v === 'string' ? [v] : []),
+    z.array(z.string()).default([])
+  ),
   thumbnail_url: z.string().nullable().optional(),
   media_type: z.enum(['video', 'carousel']).nullable().optional(),
   slide_count: z.number().nullable().optional(),
   video_metadata: VideoMetadataSchema,
-  created_at: z.string(),
-  processed_at: z.string().nullable().optional(),
-  collections: z.array(ReelCollectionRefSchema).default([]),
+  created_at: z.union([z.string(), z.date()]).transform((v) => (typeof v === 'string' ? v : v.toISOString())),
+  processed_at: z.union([z.string(), z.date()]).transform((v) => (typeof v === 'string' ? v : v.toISOString())).nullable().optional(),
+  collections: z.preprocess(
+    (v) => (Array.isArray(v) ? v : []),
+    z.array(ReelCollectionRefSchema).default([])
+  ),
 });
 export type VaultItem = z.infer<typeof VaultItemSchema>;
 
@@ -139,8 +148,8 @@ export const CollectionItemSchema = z
   .object({
     id: z.string(),
     name: z.string(),
-    type: z.enum(['system', 'custom']).optional().default('custom'),
-    kind: z.enum(['system', 'custom']).optional(),
+    type: z.string().optional().default('custom'),
+    kind: z.string().optional(),
     system_category: z.string().nullable().optional(),
     system_key: z.string().nullable().optional(),
     description: z.string().nullable().optional(),
@@ -149,11 +158,15 @@ export const CollectionItemSchema = z
     filter_rule: z.any().nullable().optional(),
     reel_count: z.number().optional().default(0),
     item_count: z.number().optional(),
-    created_at: z.string(),
+    created_at: z
+      .union([z.string(), z.date()])
+      .transform((v) => (typeof v === 'string' ? v : v.toISOString()))
+      .optional()
+      .default(() => new Date().toISOString()),
   })
   .transform((item) => ({
     ...item,
-    type: (item.kind || item.type || 'custom') as 'system' | 'custom',
+    type: (item.kind === 'system' || item.type === 'system' ? 'system' : 'custom') as 'system' | 'custom',
     system_category: item.system_key || item.system_category || null,
     reel_count: item.item_count ?? item.reel_count ?? 0,
   }));
@@ -166,6 +179,7 @@ export type CollectionListResponse = z.infer<typeof CollectionListResponseSchema
 
 export const CollectionDetailResponseSchema = z.object({
   collection: CollectionItemSchema,
+  backfilled_count: z.number().optional(),
 });
 export type CollectionDetailResponse = z.infer<typeof CollectionDetailResponseSchema>;
 
