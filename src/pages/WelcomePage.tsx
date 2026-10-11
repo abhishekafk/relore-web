@@ -17,7 +17,9 @@ export function WelcomePage() {
       setIsLoading(true);
       setError(null);
       await signInWithGoogle();
-      navigate('/welcome/connect');
+      if (localStorage.getItem('relore_mock_user')) {
+        navigate('/welcome/connect');
+      }
     } catch (err: unknown) {
       setIsLoading(false);
       setError(err instanceof Error ? err.message : 'Sign in failed. Please try again.');
