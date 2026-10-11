@@ -48,11 +48,6 @@ interface ProfileSettingsLayerProps {
   onToast: (msg: string) => void;
 }
 
-interface BeforeInstallPromptEvent extends Event {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
-}
-
 export function ProfileSettingsLayer({
   isOpen,
   onClose,
@@ -67,27 +62,15 @@ export function ProfileSettingsLayer({
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [deleteConfirmInput, setDeleteConfirmInput] = useState('');
   const [codeCopied, setCodeCopied] = useState(false);
-  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-  const [isInstalled, setIsInstalled] = useState(() => {
+  const [isInstalled] = useState(() => {
     if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
-      return window.matchMedia('(display-mode: standalone)').matches;
+      return (
+        window.matchMedia('(display-mode: standalone)').matches ||
+        (window.navigator as unknown as { standalone?: boolean }).standalone === true
+      );
     }
     return false;
   });
-  const [showIosGuide, setShowIosGuide] = useState(false);
-
-  // Listen for PWA install prompt
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const handleBeforeInstall = (e: Event) => {
-        e.preventDefault();
-        setInstallPrompt(e as BeforeInstallPromptEvent);
-      };
-
-      window.addEventListener('beforeinstallprompt', handleBeforeInstall);
-      return () => window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
-    }
-  }, []);
 
   // Fetch Linked Accounts
   const {
@@ -151,24 +134,8 @@ export function ProfileSettingsLayer({
   };
 
   // Handle Install
-  const handleInstallApp = async () => {
-    if (installPrompt) {
-      await installPrompt.prompt();
-      const choice = await installPrompt.userChoice;
-      if (choice.outcome === 'accepted') {
-        setIsInstalled(true);
-        setInstallPrompt(null);
-        onToast(copy.profile.installedNotice);
-      }
-    } else {
-      // Check iOS user agent
-      const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent);
-      if (isIos) {
-        setShowIosGuide((prev) => !prev);
-      } else {
-        onToast('To install: click your browser’s menu and choose "Install Relore".');
-      }
-    }
+  const handleInstallApp = () => {
+    window.dispatchEvent(new CustomEvent('relore-open-install-prompt'));
   };
 
   // Close on Escape
@@ -334,11 +301,6 @@ export function ProfileSettingsLayer({
               <p className="text-xs text-ink-muted">
                 Fast offline-ready reel vault on your home screen
               </p>
-              {showIosGuide && (
-                <p className="text-xs text-[#9A3412] font-bold mt-1">
-                  {copy.profile.iosInstallGuide}
-                </p>
-              )}
             </div>
 
             {!isInstalled && (

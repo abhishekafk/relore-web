@@ -17,6 +17,7 @@ import { SharePage } from './pages/SharePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { DevGallery } from './pages/DevGallery';
 import { ReloadPrompt } from './components/common/ReloadPrompt';
+import { InstallAppPrompt } from './components/common/InstallAppPrompt';
 import { AdminLoginPage } from './pages/admin/AdminLoginPage';
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
 
@@ -150,6 +151,7 @@ export default function App() {
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
             <ReloadPrompt />
+            <InstallAppPrompt />
           </BrowserRouter>
         </AuthProvider>
       </QueryClientProvider>

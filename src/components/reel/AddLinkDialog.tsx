@@ -36,6 +36,7 @@ export function AddLinkDialog({ isOpen, onClose, onSuccess, initialUrl = '' }: A
         ? copy.actions.duplicateToast
         : copy.actions.savingToast;
       onSuccess?.(msg);
+      window.dispatchEvent(new CustomEvent('relore-reel-saved'));
       handleClose();
     },
     onError: (err: unknown) => {
