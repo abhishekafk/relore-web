@@ -44,16 +44,10 @@ export function LandingNavbar({ onSignIn, isLoading = false }: LandingNavbarProp
             How it works
           </button>
           <button
-            onClick={() => scrollTo('ask-lore')}
+            onClick={() => scrollTo('for-creators')}
             className="hover:text-ink transition-colors cursor-pointer"
           >
-            Ask AI
-          </button>
-          <button
-            onClick={() => scrollTo('categories')}
-            className="hover:text-ink transition-colors cursor-pointer"
-          >
-            Categories
+            For creators
           </button>
           <button
             onClick={() => scrollTo('faqs')}
@@ -78,16 +72,17 @@ export function LandingNavbar({ onSignIn, isLoading = false }: LandingNavbarProp
               <button
                 onClick={onSignIn}
                 disabled={isLoading}
-                className="inline-flex items-center justify-center font-sans font-semibold text-sm px-4 py-2 rounded-full border-2 border-ink/30 text-ink hover:border-ink hover:bg-black/5 active-press transition-all cursor-pointer"
+                className="inline-flex items-center justify-center font-sans font-bold text-sm px-5 py-2 rounded-full border-2 border-ink text-ink hover:bg-black/5 active-press transition-all cursor-pointer"
               >
                 Log in
               </button>
               <button
                 onClick={onSignIn}
                 disabled={isLoading}
-                className="inline-flex items-center justify-center bg-[#1E1A17] text-white font-sans font-bold text-sm px-5 py-2.5 rounded-full border-2 border-ink sticker-shadow hover:bg-[#2C2723] active-press transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 justify-center bg-[#1E1A17] text-white font-sans font-bold text-sm px-5 py-2.5 rounded-full border-2 border-ink sticker-shadow hover:bg-[#2C2723] active-press transition-all cursor-pointer"
               >
-                Get started
+                <span>Get started</span>
+                <span aria-hidden="true">&rarr;</span>
               </button>
             </>
           )}

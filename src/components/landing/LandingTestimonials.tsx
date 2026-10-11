@@ -25,34 +25,44 @@ const TESTIMONIALS = [
 
 export function LandingTestimonials() {
   return (
-    <div className="bg-[#FAF7EE] border-2 border-ink rounded-[28px] sticker-shadow p-6 sm:p-8 flex flex-col justify-between h-full relative">
-      <h2 className="font-fraunces text-2xl sm:text-3xl font-bold text-ink tracking-tight mb-5">
-        Loved by people who save everything.
-      </h2>
+    <section className="w-full py-8 sm:py-12 lg:py-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-center gap-4 mb-8 sm:mb-12 text-center">
+          <span className="text-accent text-2xl hidden sm:inline select-none" aria-hidden="true">
+            ✦
+          </span>
+          <h2 className="font-fraunces text-3xl sm:text-4xl lg:text-5xl font-bold text-ink tracking-tight">
+            Loved by people who save everything.
+          </h2>
+          <span className="text-accent text-2xl hidden sm:inline select-none" aria-hidden="true">
+            ✦
+          </span>
+        </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {TESTIMONIALS.map((t) => (
-          <div
-            key={t.name}
-            className="bg-[#FAF4E6] border-2 border-ink rounded-2xl p-4 sm:p-5 flex flex-col justify-between sticker-shadow hover-lift transition-all"
-          >
-            <p className="font-sans italic text-xs sm:text-sm text-ink/80 leading-relaxed mb-4">
-              {t.quote}
-            </p>
-            <div className="flex items-center gap-3 pt-2 border-t border-ink/10">
-              <img
-                src={t.avatar}
-                alt={t.name}
-                className="w-8 h-8 rounded-full border border-ink object-cover shrink-0"
-              />
-              <div className="leading-tight">
-                <h4 className="font-sans font-bold text-xs sm:text-sm text-ink">{t.name}</h4>
-                <span className="font-sans text-[11px] text-ink/60">{t.role}</span>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {TESTIMONIALS.map((t) => (
+            <div
+              key={t.name}
+              className="bg-[#FFFDF8] border-2 border-ink rounded-2xl p-6 sm:p-7 flex flex-col justify-between sticker-shadow hover-lift transition-all"
+            >
+              <p className="font-sans italic text-sm sm:text-base text-ink/85 leading-relaxed mb-6">
+                {t.quote}
+              </p>
+              <div className="flex items-center gap-3.5 pt-4 border-t border-ink/10">
+                <img
+                  src={t.avatar}
+                  alt={t.name}
+                  className="w-10 h-10 rounded-full border-2 border-ink object-cover shrink-0"
+                />
+                <div className="leading-tight">
+                  <h4 className="font-sans font-bold text-sm sm:text-base text-ink">{t.name}</h4>
+                  <span className="font-sans text-xs text-ink/60">{t.role}</span>
+                </div>
               </div>
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
-    </div>
+    </section>
   );
 }

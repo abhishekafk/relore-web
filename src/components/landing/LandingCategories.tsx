@@ -41,13 +41,21 @@ const CATEGORIES = [
 
 export function LandingCategories() {
   return (
-    <div
-      id="categories"
-      className="bg-[#FAF7EE] border-2 border-ink rounded-[28px] sticker-shadow p-6 sm:p-8 flex flex-col justify-between h-full relative"
-    >
-      <h2 className="font-fraunces text-2xl sm:text-3xl font-bold text-ink tracking-tight mb-5">
-        A home for every kind of save.
-      </h2>
+    <section id="categories" className="w-full py-8 sm:py-12 lg:py-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between mb-8">
+          <div className="flex items-center gap-3">
+            <span className="text-accent text-2xl hidden sm:inline select-none" aria-hidden="true">
+              ✦
+            </span>
+            <h2 className="font-fraunces text-2xl sm:text-3xl lg:text-4xl font-bold text-ink tracking-tight">
+              A home for every kind of save.
+            </h2>
+          </div>
+          <span className="text-accent text-2xl hidden sm:inline select-none" aria-hidden="true">
+            ✦
+          </span>
+        </div>
 
       {/* Grid of pastel category tiles */}
       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 sm:gap-4">
@@ -76,5 +84,6 @@ export function LandingCategories() {
         })}
       </div>
     </div>
-  );
+  </section>
+);
 }

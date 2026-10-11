@@ -3,10 +3,8 @@ import step2Icon from '../../assets/how-step2-icon.png';
 
 export function LandingHowItWorks() {
   return (
-    <div
-      id="how-it-works"
-      className="bg-[#FAF7EE] border-2 border-ink rounded-[28px] sticker-shadow p-6 sm:p-8 flex flex-col justify-between h-full relative"
-    >
+    <section id="how-it-works" className="w-full py-8 sm:py-12 lg:py-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       {/* Section Header */}
       <div className="flex items-center justify-between mb-6">
         <h2 className="font-fraunces text-2xl sm:text-3xl lg:text-4xl font-bold text-ink tracking-tight flex items-center gap-2">
@@ -93,5 +91,6 @@ export function LandingHowItWorks() {
         </div>
       </div>
     </div>
-  );
+  </section>
+);
 }

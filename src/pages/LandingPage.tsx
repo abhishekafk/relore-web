@@ -42,27 +42,32 @@ export function LandingPage() {
         </div>
       )}
 
-      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-10 flex flex-col gap-6 lg:gap-8 w-full">
-        {/* 2-Column Bento Magazine Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-start">
-          {/* Left Column */}
-          <div className="flex flex-col gap-6 lg:gap-8">
-            <LandingHero onSignIn={handleSignIn} isLoading={isLoading} />
-            <LandingHowItWorks />
-            <LandingCategories />
-            <LandingCtaBanner onSignIn={handleSignIn} isLoading={isLoading} />
-          </div>
+      <main className="flex-1 w-full flex flex-col">
+        {/* 1. Hero Section */}
+        <LandingHero onSignIn={handleSignIn} isLoading={isLoading} />
 
-          {/* Right Column */}
-          <div className="flex flex-col gap-6 lg:gap-8">
-            <LandingShowcase />
-            <LandingAskLore />
-            <LandingTestimonials />
-          </div>
+        {/* 2. How It Works */}
+        <LandingHowItWorks />
+
+        {/* 3. A home for every kind of save */}
+        <LandingCategories />
+
+        {/* 4. Meet your new home for saved reels */}
+        <LandingShowcase />
+
+        {/* 5. Ask anything from your saved reels */}
+        <LandingAskLore />
+
+        {/* 6. Loved by people who save everything */}
+        <LandingTestimonials />
+
+        {/* 7. Bottom CTA Banner */}
+        <LandingCtaBanner onSignIn={handleSignIn} isLoading={isLoading} />
+
+        {/* 8. FAQ Section */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-8 sm:py-12">
+          <LandingFaq />
         </div>
-
-        {/* FAQ Accordion Section */}
-        <LandingFaq />
       </main>
 
       <LandingFooter />
