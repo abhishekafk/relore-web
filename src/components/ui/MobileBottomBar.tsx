@@ -20,7 +20,7 @@ export function MobileBottomBar({
   return (
     <nav
       aria-label="Mobile navigation"
-      className="lg:hidden fixed bottom-4 inset-x-0 mx-auto w-[calc(100%-2rem)] max-w-sm z-30 bg-white/95 backdrop-blur-md border-2 border-ink rounded-full px-3 py-1.5 sticker-shadow flex items-center justify-between"
+      className="lg:hidden fixed bottom-4 inset-x-0 mx-auto w-[calc(100%-2rem)] max-w-sm z-[60] bg-white/95 backdrop-blur-md border-2 border-ink rounded-full px-3 py-1.5 sticker-shadow flex items-center justify-between"
     >
       {/* 1. Home */}
       <button

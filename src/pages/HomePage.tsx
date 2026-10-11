@@ -281,6 +281,10 @@ export function HomePage() {
   const handleOpenManageCollections = () => {
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
+      next.delete('ask');
+      next.delete('ask_q');
+      next.delete('settings');
+      next.delete('profile');
       next.set('collections', '1');
       return next;
     });
@@ -342,6 +346,9 @@ export function HomePage() {
   const handleOpenAsk = (initialQ?: string) => {
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
+      next.delete('collections');
+      next.delete('settings');
+      next.delete('profile');
       next.set('ask', '1');
       if (initialQ && initialQ.trim()) {
         next.set('ask_q', initialQ.trim());
@@ -362,6 +369,9 @@ export function HomePage() {
   const handleOpenSettings = () => {
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
+      next.delete('ask');
+      next.delete('ask_q');
+      next.delete('collections');
       next.set('settings', '1');
       return next;
     });

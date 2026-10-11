@@ -172,7 +172,7 @@ export function ManageCollectionsLayer({
               </div>
             </header>
 
-            <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
+            <div className="flex-1 overflow-y-auto p-4 sm:p-6 pb-28 space-y-4">
               {selectedFolder?.description && (
                 <div className="bg-white border-2 border-ink rounded-2xl p-4 sticker-shadow text-xs font-sans text-ink leading-relaxed">
                   <span className="font-bold text-ink block mb-0.5">Folder Intent:</span>
@@ -234,20 +234,6 @@ export function ManageCollectionsLayer({
                 </div>
               )}
             </div>
-
-            <footer className="p-4 border-t-2 border-ink bg-white flex items-center justify-between shrink-0">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setSelectedFolderId(null)}
-                leftIcon={<ArrowLeft className="w-3.5 h-3.5" />}
-              >
-                All Folders
-              </Button>
-              <Button variant="secondary" size="sm" onClick={onClose}>
-                Done
-              </Button>
-            </footer>
           </>
         ) : (
           /* FOLDERS DIRECTORY VIEW */
@@ -272,7 +258,7 @@ export function ManageCollectionsLayer({
               </button>
             </header>
 
-            <div className="flex-1 overflow-y-auto p-6 space-y-3">
+            <div className="flex-1 overflow-y-auto p-6 pb-28 space-y-3">
               <div className="flex items-center justify-between mb-4">
                 <span className="text-xs font-bold uppercase tracking-wider text-ink-muted">
                   Your Folders
@@ -386,12 +372,6 @@ export function ManageCollectionsLayer({
                 );
               })}
             </div>
-
-            <footer className="p-4 border-t-2 border-ink bg-white flex justify-end shrink-0">
-              <Button variant="secondary" size="sm" onClick={onClose}>
-                Done
-              </Button>
-            </footer>
           </>
         )}
       </aside>

@@ -231,7 +231,7 @@ export function ProfileSettingsLayer({
         </div>
 
         {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-6">
+        <div className="flex-1 overflow-y-auto p-6 pb-28 space-y-6">
           {/* 1. User Identity Card */}
           <div className="bg-white border-2 border-ink rounded-[24px] p-5 sticker-shadow flex items-center gap-4">
             <Avatar name={fullName} size="lg" className="border-2 border-ink shrink-0" />

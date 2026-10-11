@@ -203,7 +203,7 @@ export function ReelDetailLayer({
         </div>
 
         {/* Scrollable Body */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-6">
+        <div className="flex-1 overflow-y-auto p-6 pb-28 space-y-6">
           {isLoading && (
             <div className="space-y-4">
               <Skeleton className="w-full aspect-[4/3] rounded-2xl" />
