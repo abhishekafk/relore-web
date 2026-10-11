@@ -64,10 +64,17 @@ export const VideoMetadataSchema = z
   .nullable();
 export type VideoMetadata = z.infer<typeof VideoMetadataSchema>;
 
-export const ImportantTimestampSchema = z.object({
-  time: z.string(),
-  label: z.string(),
-});
+export const ImportantTimestampSchema = z
+  .object({
+    time: z.string().optional(),
+    timestamp: z.string().optional(),
+    label: z.string().optional(),
+    note: z.string().optional(),
+  })
+  .transform((item) => ({
+    time: item.time || item.timestamp || '',
+    label: item.label || item.note || '',
+  }));
 export type ImportantTimestamp = z.infer<typeof ImportantTimestampSchema>;
 
 export const VaultItemSchema = z.object({
@@ -120,7 +127,10 @@ export const VaultDetailItemSchema = VaultItemSchema.extend({
   caption: z.string().nullable().optional(),
   transcript: z.string().nullable().optional(),
   visual_summary: z.string().nullable().optional(),
-  important_timestamps: z.array(ImportantTimestampSchema).optional().nullable(),
+  important_timestamps: z.preprocess(
+    (v) => (Array.isArray(v) ? v : []),
+    z.array(ImportantTimestampSchema).optional().nullable()
+  ),
   error: z.string().nullable().optional(),
 });
 export type VaultDetailItem = z.infer<typeof VaultDetailItemSchema>;
