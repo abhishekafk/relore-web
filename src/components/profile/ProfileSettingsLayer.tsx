@@ -409,7 +409,7 @@ export function ProfileSettingsLayer({
         </div>
 
         {/* Footer Actions */}
-        <div className="p-4 sm:p-6 border-t-2 border-ink bg-white flex items-center justify-between shrink-0">
+        <div className="p-4 sm:px-6 sm:pt-6 pb-28 sm:pb-28 lg:pb-6 border-t-2 border-ink bg-white flex items-center justify-between shrink-0">
           <Button
             variant="ghost"
             onClick={onClose}

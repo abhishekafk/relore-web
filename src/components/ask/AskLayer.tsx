@@ -571,7 +571,7 @@ export function AskLayer({
         </div>
 
         {/* Composer Footer */}
-        <div className="p-4 sm:p-5 pb-24 lg:pb-5 border-t-2 border-ink bg-white shrink-0 space-y-3">
+        <div className="p-4 sm:px-5 sm:pt-5 pb-28 sm:pb-28 lg:pb-5 border-t-2 border-ink bg-white shrink-0 space-y-3">
           {/* Controls: Mode Switch and Scope */}
           <div className="flex items-center justify-between gap-2 flex-wrap">
             {/* Routine Mode Toggle Chip */}
