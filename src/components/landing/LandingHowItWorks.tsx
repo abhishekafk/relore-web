@@ -18,9 +18,9 @@ export function LandingHowItWorks() {
 
         {/* Hand-drawn note */}
         <div className="rotate-[3deg]">
-          <span className="font-caveat font-bold text-lg sm:text-xl text-[#E06D53] tracking-wide inline-flex items-center gap-1">
+          <span className="font-caveat font-bold text-base sm:text-lg lg:text-xl text-[#E06D53] tracking-wide inline-flex items-center gap-1">
             <span>takes 30 seconds!</span>
-            <span className="text-xl">&swarr;</span>
+            <span className="text-lg">↙</span>
           </span>
         </div>
       </div>

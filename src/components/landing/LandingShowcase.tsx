@@ -7,9 +7,9 @@ export function LandingShowcase() {
       className="bg-[#FAF7EE] border-2 border-ink rounded-[28px] sticker-shadow p-6 sm:p-8 flex flex-col justify-between h-full relative overflow-hidden"
     >
       {/* Header with handwritten note */}
-      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-6">
-        <div>
-          <h2 className="font-fraunces text-2xl sm:text-3xl lg:text-4xl font-bold text-ink tracking-tight mb-2">
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-6">
+        <div className="max-w-md">
+          <h2 className="font-fraunces text-2xl sm:text-3xl lg:text-[34px] font-bold text-ink tracking-tight leading-tight mb-2">
             Meet your new home for saved reels.
           </h2>
           <p className="font-sans text-sm sm:text-base text-ink/75 leading-relaxed">
@@ -18,11 +18,11 @@ export function LandingShowcase() {
         </div>
 
         {/* Handwritten Annotation */}
-        <div className="shrink-0 rotate-[-2deg] sm:mt-1">
-          <span className="font-caveat font-bold text-lg sm:text-xl text-[#E06D53] tracking-wide inline-flex items-center gap-1">
+        <div className="shrink-0 rotate-[-2deg] sm:mt-1 self-start">
+          <span className="font-caveat font-bold text-base sm:text-lg lg:text-xl text-[#E06D53] tracking-wide inline-flex items-center gap-1">
             <span>&mdash; On desktop and mobile. everywhere you are.</span>
-            <span className="text-xl" aria-hidden="true">
-              &nearr;
+            <span className="text-lg" aria-hidden="true">
+              ↗
             </span>
           </span>
         </div>
