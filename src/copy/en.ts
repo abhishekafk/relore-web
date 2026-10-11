@@ -39,7 +39,7 @@ export const copy = {
     recentlySaved: 'Recently saved',
     addSaveButton: 'Add save',
     askPill: '✦ Ask',
-    searchPlaceholder: 'Ask your lore or search your saves...',
+    searchPlaceholder: 'Search your saves...',
     emptyLoreTitle: 'Your lore is empty',
     emptyLoreSubtitle: 'Send a reel to @relore.ai on Instagram or paste a link below.',
     emptyInboxTitle: 'Inbox zero ✦',

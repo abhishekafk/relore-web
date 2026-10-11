@@ -71,6 +71,8 @@ export function ManageCollectionsLayer({
     },
   });
 
+  const visibleCollections = collections.filter((c) => c.reel_count > 0);
+
   if (!isOpen) return null;
 
   return (
@@ -96,7 +98,7 @@ export function ManageCollectionsLayer({
               All Collections
             </span>
             <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-canvas border border-ink">
-              {collections.length}
+              {collections.filter((c) => c.reel_count > 0).length}
             </span>
           </div>
 
@@ -137,7 +139,24 @@ export function ManageCollectionsLayer({
             </div>
           )}
 
-          {collections.map((col) => {
+          {visibleCollections.length === 0 && !isLoading && (
+            <div className="bg-white border-2 border-ink rounded-2xl p-8 text-center sticker-shadow space-y-3 my-4">
+              <div className="w-12 h-12 rounded-full bg-canvas border-2 border-ink flex items-center justify-center mx-auto text-ink-muted">
+                <Folder className="w-5 h-5 text-ink" />
+              </div>
+              <h4 className="font-fraunces text-lg font-bold text-ink">No folders with saves yet</h4>
+              <p className="font-sans text-xs text-ink-muted leading-relaxed max-w-xs mx-auto">
+                When you forward reels to @relore.ai or save them by link, they will be organized into folders here.
+              </p>
+              <div className="pt-2">
+                <Button variant="secondary" size="sm" onClick={onOpenCreateNew} leftIcon={<Plus className="w-3.5 h-3.5" />}>
+                  Create a custom folder
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {visibleCollections.map((col) => {
             const isSystem = col.type === 'system';
             const pastelBg = getCollectionBgColor(col.name, col.id);
 
@@ -151,7 +170,6 @@ export function ManageCollectionsLayer({
                   type="button"
                   onClick={() => {
                     onSelectCollection(col.id);
-                    onClose();
                   }}
                   className="flex items-center gap-3 text-left flex-1 min-w-0 cursor-pointer focus-ring rounded-lg p-1"
                 >

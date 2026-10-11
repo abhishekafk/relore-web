@@ -1,7 +1,7 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Plus, X } from 'lucide-react';
+import { Plus, X, ArrowLeft, Folder } from 'lucide-react';
 import { Wordmark } from '../components/ui/Wordmark';
 import { AskBar } from '../components/ui/AskBar';
 import { CollectionTile } from '../components/ui/CollectionTile';
@@ -161,7 +161,7 @@ export function HomePage() {
   const collections: CollectionItem[] = collectionsData?.collections || [];
   const visibleCollections = useMemo(() => {
     return collections.filter(
-      (col) => col.reel_count > 0 || col.type === 'custom' || col.id === activeCollection
+      (col) => col.reel_count > 0 || col.id === activeCollection
     );
   }, [collections, activeCollection]);
   const totalSaves = vaultInfiniteData?.pages[0]?.pagination.total ?? items.length;
@@ -425,7 +425,7 @@ export function HomePage() {
               size="sm"
               onClick={handleOpenAddLink}
               leftIcon={<Plus className="w-4 h-4" />}
-              className="hidden sm:inline-flex"
+              className="hidden lg:inline-flex"
             >
               {copy.home.addSaveButton}
             </Button>
@@ -579,18 +579,85 @@ export function HomePage() {
               </section>
             )}
 
+            {/* Dedicated Folder Header Banner */}
+            {activeCollection && (
+              <div className="bg-white border-2 border-ink rounded-[24px] p-5 sm:p-6 sticker-shadow flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-in fade-in duration-150">
+                <div className="flex items-center gap-3 min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => handleToggleCollection(activeCollection)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border-2 border-ink bg-canvas hover:bg-[#FAF0DD] text-xs font-bold text-ink transition-colors cursor-pointer active-press focus-ring shrink-0"
+                    aria-label="Back to all saves"
+                  >
+                    <ArrowLeft className="w-3.5 h-3.5" />
+                    <span>All saves</span>
+                  </button>
+
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <h3 className="font-fraunces text-xl sm:text-2xl font-bold text-ink truncate">
+                        {activeTitle}
+                      </h3>
+                      <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-canvas border border-ink text-ink shrink-0">
+                        {items.length} {items.length === 1 ? 'save' : 'saves'}
+                      </span>
+                    </div>
+                    {activeCollectionObject?.description && (
+                      <p className="font-sans text-xs text-ink-muted truncate mt-0.5">
+                        {activeCollectionObject.description}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={handleOpenAddLink}
+                    leftIcon={<Plus className="w-4 h-4" />}
+                  >
+                    Add save
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {/* Empty Folder State */}
+            {!isVaultLoading && items.length === 0 && activeCollection && (
+              <section className="bg-white border-2 border-ink rounded-[28px] p-8 sm:p-12 sticker-shadow text-center max-w-lg mx-auto my-6 animate-in fade-in duration-150 space-y-4">
+                <div className="w-14 h-14 rounded-full bg-canvas border-2 border-ink flex items-center justify-center mx-auto text-ink-muted">
+                  <Folder className="w-6 h-6 text-ink" />
+                </div>
+                <h3 className="font-fraunces text-2xl font-bold text-ink">
+                  No saves in {activeTitle} yet
+                </h3>
+                <p className="font-sans text-sm text-ink-muted leading-relaxed">
+                  Paste any Instagram link or forward reels to <strong>@relore.ai</strong> to organize them into this folder.
+                </p>
+                <div className="pt-2 flex justify-center gap-3">
+                  <Button variant="primary" onClick={handleOpenAddLink} leftIcon={<Plus className="w-4 h-4" />}>
+                    Add save by link
+                  </Button>
+                  <Button variant="ghost" onClick={() => handleToggleCollection(activeCollection)}>
+                    View all saves
+                  </Button>
+                </div>
+              </section>
+            )}
+
             {/* VAULT GRID */}
             {(items.length > 0 || isVaultLoading) && (
               <section className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <h3 className="font-fraunces text-xl font-bold text-ink">
-                    {activeTitle
-                      ? `${activeTitle} · ${items.length}`
-                      : activeTag
-                      ? `Tagged #${activeTag} · ${items.length}`
-                      : copy.home.recentlySaved}
-                  </h3>
-                </div>
+                {!activeCollection && (
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-fraunces text-xl font-bold text-ink">
+                      {activeTag
+                        ? `Tagged #${activeTag} · ${items.length}`
+                        : copy.home.recentlySaved}
+                    </h3>
+                  </div>
+                )}
 
                 {/* Skeleton Loading State (8 cards with fixed aspect ratio, 0 CLS) */}
                 {isVaultLoading && items.length === 0 && (
@@ -693,7 +760,14 @@ export function HomePage() {
       <ManageCollectionsLayer
         isOpen={isCollectionsOpen}
         onClose={handleCloseManageCollections}
-        onSelectCollection={(colId) => handleToggleCollection(colId)}
+        onSelectCollection={(colId) => {
+          setSearchParams((prev) => {
+            const next = new URLSearchParams(prev);
+            next.delete('collections');
+            next.set('c', colId);
+            return next;
+          });
+        }}
         onOpenCreateNew={() => {
           handleCloseManageCollections();
           handleOpenNewCollection();

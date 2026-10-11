@@ -15,7 +15,7 @@ interface AskBarProps {
 export function AskBar({
   value,
   defaultValue = '',
-  placeholder = 'Search saves or ask a question...',
+  placeholder = 'Search your saves...',
   onSearch,
   onAsk,
   onChange,
@@ -85,8 +85,8 @@ export function AskBar({
         </button>
       )}
 
-      {/* Visible "✦ Ask" pill per PRD 6.1 correction #9 */}
-      <div className="pr-2">
+      {/* Visible "✦ Ask" pill on desktop only to avoid mobile bottom bar duplication */}
+      <div className="pr-2 hidden lg:block">
         <button
           type="button"
           onClick={handleAskClick}
