@@ -24,6 +24,7 @@ interface ReelDetailLayerProps {
   onClose: () => void;
   onSelectTag?: (tag: string) => void;
   onDeleted?: (vaultId: string) => void;
+  isBesideChat?: boolean;
 }
 
 const RETRYABLE_REASONS = new Set([
@@ -38,6 +39,7 @@ export function ReelDetailLayer({
   onClose,
   onSelectTag,
   onDeleted,
+  isBesideChat = false,
 }: ReelDetailLayerProps) {
   const queryClient = useQueryClient();
   const [showTranscript, setShowTranscript] = useState(false);
@@ -64,9 +66,11 @@ export function ReelDetailLayer({
       document.body.style.overflow = 'unset';
     }
     return () => {
-      document.body.style.overflow = 'unset';
+      if (!isBesideChat) {
+        document.body.style.overflow = 'unset';
+      }
     };
-  }, [vaultId]);
+  }, [vaultId, isBesideChat]);
 
   // Query Vault entry detail
   const {
@@ -153,14 +157,20 @@ export function ReelDetailLayer({
     <>
       {/* Backdrop */}
       <div
-        className="fixed inset-0 z-40 bg-ink/40 backdrop-blur-xs transition-opacity duration-200"
+        className={`fixed inset-0 bg-ink/40 backdrop-blur-xs transition-opacity duration-200 ${
+          isBesideChat ? 'z-[55] lg:z-40' : 'z-40'
+        }`}
         onClick={onClose}
         aria-hidden="true"
       />
 
-      {/* Layer Container: Desktop Right Slide-over & Mobile Bottom Sheet */}
+      {/* Layer Container: Desktop Left of Chat / Mobile Over Chat */}
       <div
-        className="fixed z-50 inset-y-0 right-0 w-full lg:max-w-xl bg-canvas border-l-2 border-ink shadow-2xl flex flex-col justify-between overflow-hidden animate-in slide-in-from-right duration-200"
+        className={`fixed inset-y-0 bg-canvas border-ink shadow-2xl flex flex-col justify-between overflow-hidden animate-in slide-in-from-right duration-200 ${
+          isBesideChat
+            ? 'z-[60] lg:z-50 right-0 lg:right-[480px] xl:right-[500px] w-full lg:w-[520px] xl:w-[580px] border-l-2 lg:border-r-2'
+            : 'z-50 right-0 w-full lg:max-w-xl border-l-2'
+        }`}
         role="dialog"
         aria-modal="true"
         aria-label={entry?.title || 'Reel detail'}

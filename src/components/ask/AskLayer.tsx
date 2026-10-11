@@ -36,6 +36,7 @@ interface AskLayerProps {
   onClose: () => void;
   onOpenSaveDetail: (vaultId: string) => void;
   onSuccessAction?: (message: string) => void;
+  isDetailOpen?: boolean;
 }
 
 const STORAGE_KEY = 'relore_chat_history_v1';
@@ -48,6 +49,7 @@ export function AskLayer({
   onClose,
   onOpenSaveDetail,
   onSuccessAction,
+  isDetailOpen = false,
 }: AskLayerProps) {
   const queryClient = useQueryClient();
   const [input, setInput] = useState('');
@@ -97,16 +99,16 @@ export function AskLayer({
     }
   }, [messages]);
 
-  // Close on Escape key
+  // Close on Escape key (only if save detail drawer is not currently open)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
+      if (e.key === 'Escape' && isOpen && !isDetailOpen) {
         onClose();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+  }, [isOpen, isDetailOpen, onClose]);
 
   // Auto-scroll to bottom
   useEffect(() => {
@@ -321,7 +323,7 @@ export function AskLayer({
 
       {/* Slide-over Container (Desktop Right / Mobile Bottom Drawer) */}
       <div
-        className="fixed z-50 inset-y-0 right-0 w-full sm:max-w-xl bg-canvas border-l-2 border-ink shadow-2xl flex flex-col justify-between overflow-hidden animate-in slide-in-from-right duration-200"
+        className="fixed z-50 inset-y-0 right-0 w-full sm:w-[480px] lg:w-[480px] xl:w-[500px] bg-canvas border-l-2 border-ink shadow-2xl flex flex-col justify-between overflow-hidden animate-in slide-in-from-right duration-200"
         role="dialog"
         aria-modal="true"
         aria-label="Ask your lore"

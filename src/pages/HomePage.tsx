@@ -674,21 +674,6 @@ export function HomePage() {
         onProfile={handleOpenSettings}
       />
 
-      {/* Reel Detail Slide-Over Layer (?save=<id>) */}
-      {activeSaveId && (
-        <ReelDetailLayer
-          vaultId={activeSaveId}
-          onClose={handleCloseSaveDetail}
-          onSelectTag={(tag) => {
-            handleSelectTag(tag);
-            handleCloseSaveDetail();
-          }}
-          onDeleted={() => {
-            setToastMessage(copy.actions.removedToast);
-          }}
-        />
-      )}
-
       {/* Add Link Dialog (?add=1) */}
       <AddLinkDialog
         isOpen={isAddOpen}
@@ -724,7 +709,24 @@ export function HomePage() {
         onClose={handleCloseAsk}
         onOpenSaveDetail={handleOpenSaveDetail}
         onSuccessAction={(msg) => setToastMessage(msg)}
+        isDetailOpen={!!activeSaveId}
       />
+
+      {/* Reel Detail Slide-Over Layer (?save=<id>) */}
+      {activeSaveId && (
+        <ReelDetailLayer
+          vaultId={activeSaveId}
+          isBesideChat={isAskOpen}
+          onClose={handleCloseSaveDetail}
+          onSelectTag={(tag) => {
+            handleSelectTag(tag);
+            handleCloseSaveDetail();
+          }}
+          onDeleted={() => {
+            setToastMessage(copy.actions.removedToast);
+          }}
+        />
+      )}
 
       {/* Profile & Settings Layer (?settings=1) */}
       <ProfileSettingsLayer
