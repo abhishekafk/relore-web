@@ -1,4 +1,4 @@
-import devicesArt from '../../assets/landing-devices-art.png';
+import devicesArt from '../../assets/landing/product_showcase_transparent.png';
 
 export function LandingShowcase() {
   return (

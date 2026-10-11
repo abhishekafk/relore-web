@@ -61,6 +61,7 @@ export default defineConfig({
         },
       },
       workbox: {
+        maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
         globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,woff2}'],
         // Authenticated endpoints MUST NEVER be handled by service worker navigation fallback
         navigateFallbackDenylist: [

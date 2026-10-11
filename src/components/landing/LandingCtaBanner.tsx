@@ -1,5 +1,5 @@
 import { ArrowRight, Loader2 } from 'lucide-react';
-import bannerCharacter from '../../assets/landing-banner-character.png';
+import bannerCharacter from '../../assets/landing/cushions_girl_transparent.png';
 
 interface LandingCtaBannerProps {
   onSignIn: () => void;

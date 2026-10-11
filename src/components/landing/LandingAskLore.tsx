@@ -1,4 +1,4 @@
-import askCardArt from '../../assets/landing-ask-card-perfect.png';
+import askCardArt from '../../assets/landing/routine_planner_transparent.png';
 
 export function LandingAskLore() {
   return (

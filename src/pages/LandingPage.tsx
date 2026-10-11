@@ -43,29 +43,26 @@ export function LandingPage() {
       )}
 
       <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-10 flex flex-col gap-6 lg:gap-8 w-full">
-        {/* Bento Row 1: Hero (Left) & App Showcase (Right) */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-stretch">
-          <LandingHero onSignIn={handleSignIn} isLoading={isLoading} />
-          <LandingShowcase />
-        </div>
+        {/* 2-Column Bento Magazine Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-start">
+          {/* Left Column */}
+          <div className="flex flex-col gap-6 lg:gap-8">
+            <LandingHero onSignIn={handleSignIn} isLoading={isLoading} />
+            <LandingHowItWorks />
+            <LandingCategories />
+            <LandingCtaBanner onSignIn={handleSignIn} isLoading={isLoading} />
+          </div>
 
-        {/* Bento Row 2: How It Works (Left) & Ask Your Lore (Right) */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-stretch">
-          <LandingHowItWorks />
-          <LandingAskLore />
-        </div>
-
-        {/* Bento Row 3: Categories (Left) & Testimonials (Right) */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-stretch">
-          <LandingCategories />
-          <LandingTestimonials />
+          {/* Right Column */}
+          <div className="flex flex-col gap-6 lg:gap-8">
+            <LandingShowcase />
+            <LandingAskLore />
+            <LandingTestimonials />
+          </div>
         </div>
 
         {/* FAQ Accordion Section */}
         <LandingFaq />
-
-        {/* Full-Width Bottom CTA Banner */}
-        <LandingCtaBanner onSignIn={handleSignIn} isLoading={isLoading} />
       </main>
 
       <LandingFooter />
