@@ -15,6 +15,7 @@ import {
   X,
   Loader2,
   Sparkles,
+  IndianRupee,
 } from 'lucide-react';
 import { adminApi, type AdminUser, type AdminOverviewResponse, type AdminUserReel } from '../../api/adminClient';
 import { Wordmark } from '../../components/ui/Wordmark';
@@ -196,7 +197,7 @@ export function AdminDashboardPage() {
       {/* Main Container */}
       <main className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-6">
         {/* Metric Cards Row */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-3 sm:gap-4">
           {/* Total Users */}
           <div className="bg-white border-2 border-ink rounded-2xl p-4 sm:p-5 sticker-shadow">
             <div className="flex items-center justify-between text-ink-muted mb-2">
@@ -231,6 +232,20 @@ export function AdminDashboardPage() {
               {data?.metrics.total_reels ?? 0}
             </div>
             <p className="text-[11px] text-ink-muted mt-1">Ingested knowledge reels</p>
+          </div>
+
+          {/* Total Gemini Spend */}
+          <div className="bg-white border-2 border-ink rounded-2xl p-4 sm:p-5 sticker-shadow col-span-2 sm:col-span-1">
+            <div className="flex items-center justify-between text-ink-muted mb-2">
+              <span className="text-xs font-bold uppercase tracking-wider">Gemini Spend</span>
+              <IndianRupee className="w-4 h-4 text-[#16A34A]" />
+            </div>
+            <div className="font-fraunces text-2xl sm:text-3xl font-bold text-ink">
+              ₹{(data?.metrics.total_gemini_spend_inr ?? 0).toFixed(2)}
+            </div>
+            <p className="text-[11px] text-ink-muted mt-1">
+              ${(data?.metrics.total_gemini_spend_usd ?? 0).toFixed(4)} USD total
+            </p>
           </div>
 
           {/* AI Paused */}
@@ -346,6 +361,7 @@ export function AdminDashboardPage() {
                     <th className="px-6 py-3">User & Email</th>
                     <th className="px-4 py-3">Linked Instagram</th>
                     <th className="px-4 py-3 text-center">Reels Saved</th>
+                    <th className="px-4 py-3 text-center">Gemini Spend</th>
                     <th className="px-4 py-3">Last Active</th>
                     <th className="px-4 py-3">AI Access</th>
                     <th className="px-6 py-3 text-right">Actions</th>
@@ -391,6 +407,16 @@ export function AdminDashboardPage() {
                         >
                           {user.reels_count}
                         </button>
+                      </td>
+
+                      {/* Gemini Spend */}
+                      <td className="px-4 py-4 text-center">
+                        <div className="inline-flex items-center gap-0.5 px-2.5 py-1 rounded-full bg-[#E8F5E9] border border-[#2E7D32] text-xs font-bold text-[#1B5E20]">
+                          <span>₹{(Number(user.gemini_spend_inr) || 0).toFixed(2)}</span>
+                        </div>
+                        <div className="text-[10px] text-ink-muted mt-0.5">
+                          ${(Number(user.gemini_spend_usd) || 0).toFixed(4)}
+                        </div>
                       </td>
 
                       {/* Activity */}
@@ -486,9 +512,15 @@ export function AdminDashboardPage() {
                 <h3 className="font-fraunces font-bold text-lg text-ink">
                   {selectedUser.display_name}’s Saves
                 </h3>
-                <p className="text-xs text-ink-muted">
-                  {selectedUser.email} · {userReels.length} reel{userReels.length === 1 ? '' : 's'}
-                </p>
+                <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+                  <p className="text-xs text-ink-muted">
+                    {selectedUser.email} · {userReels.length} reel{userReels.length === 1 ? '' : 's'}
+                  </p>
+                  <span className="text-ink-muted">•</span>
+                  <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-[#E8F5E9] border border-[#2E7D32] text-[11px] font-bold text-[#1B5E20]">
+                    <span>Spend: ₹{(Number(selectedUser.gemini_spend_inr) || 0).toFixed(2)}</span>
+                  </span>
+                </div>
               </div>
 
               <button

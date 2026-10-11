@@ -17,6 +17,8 @@ export interface AdminUser {
     linked_at: string;
   }>;
   reels_count: number;
+  gemini_spend_inr?: number;
+  gemini_spend_usd?: number;
   recent_reels?: Array<{
     id: string;
     title: string | null;
@@ -33,6 +35,8 @@ export interface AdminMetrics {
   total_instagrams: number;
   total_reels: number;
   paused_users: number;
+  total_gemini_spend_inr?: number;
+  total_gemini_spend_usd?: number;
 }
 
 export interface AdminOverviewResponse {
