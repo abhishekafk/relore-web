@@ -6,11 +6,14 @@ This document catalogs every visual asset, icon, and illustration created for Re
 
 | Asset | Path | Dimensions / Format | Creation Method | License |
 |---|---|---|---|---|
-| Favicon SVG | `public/favicon.svg` | Vector (64x64 viewBox) | Hand-crafted SVG with warm cream fill (#FBF5E9), 2px ink stroke (#2A2623), and signature terracotta sparkle (✦ #F26B21) | Proprietary / MIT |
-| Apple Touch Icon | `public/apple-touch-icon.png` | 180x180 PNG | Headless Chromium render of brand sparkle token card | Proprietary / MIT |
-| PWA Icon 192 | `public/pwa-192.png` | 192x192 PNG | Headless Chromium render with 44px border-radius and 8px stroke | Proprietary / MIT |
-| PWA Icon 512 | `public/pwa-512.png` | 512x512 PNG | Headless Chromium render with 110px border-radius and 18px stroke | Proprietary / MIT |
-| PWA Maskable 512 | `public/maskable-512.png` | 512x512 PNG | Headless Chromium render with 80% inner safe zone per W3C PWA spec | Proprietary / MIT |
+| Master Icon | `public/cozy-folder-icon.png` | 944x944 RGBA PNG | Hand-drawn Cozy Curated Folder with cards (hair, travel, coffee, gym), ink squircle frame, transparent outer corner crop | Proprietary / MIT |
+| Favicon SVG | `public/favicon.svg` | Vector (64x64 viewBox) | Modern SVG with embedded high-resolution brand folder icon data URL | Proprietary / MIT |
+| Favicon Multi-ICO | `public/favicon.ico` | 16x16, 32x32, 48x48 Multi-ICO | Multi-resolution Windows & standard browser favicon | Proprietary / MIT |
+| Favicon 48/32/16 | `public/favicon-{48,32,16}x{48,32,16}.png` | PNG | Crisp Lanczos-resampled favicons for tabs and bookmark bars | Proprietary / MIT |
+| Apple Touch Icon | `public/apple-touch-icon.png` | 180x180 RGB PNG | Framed Cozy Folder on solid cream background (#FAF7EE) tailored for iOS squircle masking | Proprietary / MIT |
+| PWA Icon 192 | `public/pwa-192.png` | 192x192 RGBA PNG | Lanczos-resampled squircle folder icon with transparent outer corners for app launcher | Proprietary / MIT |
+| PWA Icon 512 | `public/pwa-512.png` | 512x512 RGBA PNG | 512x512 squircle folder icon with transparent outer corners for splash & high-DPI desktop | Proprietary / MIT |
+| PWA Maskable 512 | `public/maskable-512.png` | 512x512 RGB PNG | Sized to 334px safe zone inside solid cream background (#FAF7EE) meeting W3C 80% circle safe zone for Android adaptive icons | Proprietary / MIT |
 | OpenGraph Card | `public/og-image.png` | 1200x630 PNG | Headless Chromium render featuring Fraunces serif wordmark, tagline, and pastel collection badges | Proprietary / MIT |
 | Wordmark Component | `src/components/ui/Wordmark.tsx` | React Component | Fraunces serif `relore` with terracotta sparkle `✦` | Proprietary / MIT |
 

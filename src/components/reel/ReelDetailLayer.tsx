@@ -8,6 +8,8 @@ import {
   Trash2,
   RotateCcw,
   AlertCircle,
+  Copy,
+  Check,
 } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api/client';
@@ -34,6 +36,20 @@ const RETRYABLE_REASONS = new Set([
   'transient',
 ]);
 
+function renderFormattedText(text: string) {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, i) => {
+    if (part.startsWith('**') && part.endsWith('**')) {
+      return (
+        <strong key={i} className="font-bold text-ink">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    return part;
+  });
+}
+
 export function ReelDetailLayer({
   vaultId,
   onClose,
@@ -46,6 +62,17 @@ export function ReelDetailLayer({
   const [isAddCollectionOpen, setIsAddCollectionOpen] = useState(false);
   const [collectionSearch, setCollectionSearch] = useState('');
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [copiedSummary, setCopiedSummary] = useState(false);
+
+  const handleCopySummary = () => {
+    if (!entry?.summary || entry.summary.length === 0) return;
+    const textToCopy = entry.summary
+      .map((item) => item.replace(/\*\*/g, ''))
+      .join('\n\n');
+    navigator.clipboard.writeText(textToCopy);
+    setCopiedSummary(true);
+    setTimeout(() => setCopiedSummary(false), 2000);
+  };
 
   // Close on Escape key
   useEffect(() => {
@@ -296,17 +323,44 @@ export function ReelDetailLayer({
                 </div>
               )}
 
-              {/* Summary Bullets */}
+              {/* Summary Bullets & Extracted Details */}
               {entry.summary && entry.summary.length > 0 && (
-                <div className="space-y-2 bg-white p-5 rounded-2xl border-2 border-ink sticker-shadow">
-                  <h2 className="font-fraunces font-bold text-sm text-ink uppercase tracking-wider">
-                    Key Takeaways
-                  </h2>
-                  <ul className="space-y-2 text-sm text-ink leading-relaxed">
+                <div className="space-y-3 bg-white p-5 rounded-2xl border-2 border-ink sticker-shadow">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <h2 className="font-fraunces font-bold text-sm text-ink uppercase tracking-wider">
+                        Takeaways & Details
+                      </h2>
+                      {entry.summary.length > 4 && (
+                        <span className="px-2 py-0.5 rounded-full bg-canvas border border-ink text-[10px] font-bold text-ink">
+                          {entry.summary.length} items
+                        </span>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleCopySummary}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-ink bg-canvas hover:bg-white text-xs font-bold text-ink hover:text-accent transition-colors cursor-pointer"
+                      title="Copy all details to clipboard"
+                    >
+                      {copiedSummary ? (
+                        <>
+                          <Check className="w-3.5 h-3.5 text-emerald-600" />
+                          <span className="text-emerald-600">Copied!</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3.5 h-3.5" />
+                          <span>Copy List</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                  <ul className="space-y-2.5 text-sm text-ink leading-relaxed">
                     {entry.summary.map((bullet, idx) => (
                       <li key={idx} className="flex items-start gap-2.5">
-                        <span className="text-accent font-bold mt-0.5">✦</span>
-                        <span>{bullet}</span>
+                        <span className="text-accent font-bold mt-0.5 shrink-0">✦</span>
+                        <span className="break-words">{renderFormattedText(bullet)}</span>
                       </li>
                     ))}
                   </ul>
