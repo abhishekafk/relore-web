@@ -1,10 +1,11 @@
 import { useEffect } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useSearchParams } from 'react-router-dom';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
 import { queryClient } from './api/queryClient';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
+import { LandingPage } from './pages/LandingPage';
 import { WelcomePage } from './pages/WelcomePage';
 import { ConnectPage } from './pages/onboarding/ConnectPage';
 import { FoldersPage } from './pages/onboarding/FoldersPage';
@@ -21,6 +22,8 @@ import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
 
 function RootRoute() {
   const { isAuthenticated, isLoading, user } = useAuth();
+  const [searchParams] = useSearchParams();
+  const showLanding = searchParams.get('landing') === 'true';
 
   if (isLoading) {
     return (
@@ -30,8 +33,13 @@ function RootRoute() {
     );
   }
 
+  // If user explicitly asks for ?landing=true, show LandingPage even if authenticated
+  if (showLanding) {
+    return <LandingPage />;
+  }
+
   if (!isAuthenticated) {
-    return <WelcomePage />;
+    return <LandingPage />;
   }
 
   // If authenticated but not finished onboarding, direct to connect
@@ -39,7 +47,7 @@ function RootRoute() {
     return <Navigate to="/welcome/connect" replace />;
   }
 
-  return <HomePage />;
+  return <Navigate to="/app" replace />;
 }
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -129,6 +137,8 @@ export default function App() {
                   </ProtectedRoute>
                 }
               />
+              <Route path="/landing" element={<LandingPage />} />
+              <Route path="/welcome" element={<WelcomePage />} />
               <Route path="/terms" element={<TermsPage />} />
               <Route path="/privacy" element={<PrivacyPage />} />
               <Route path="/share" element={<SharePage />} />
