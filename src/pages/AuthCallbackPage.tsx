@@ -24,8 +24,11 @@ export function AuthCallbackPage() {
         const { accounts } = await api.getLinkedAccounts();
         if (!isMounted) return;
 
+        const pendingCode = sessionStorage.getItem('relore_pending_code');
+        const connectTarget = pendingCode ? `/welcome/connect?code=${encodeURIComponent(pendingCode)}` : '/welcome/connect';
+
         if (!accounts || accounts.length === 0) {
-          navigate('/welcome/connect', { replace: true });
+          navigate(connectTarget, { replace: true });
         } else if (user?.user_metadata?.onboarded !== true) {
           navigate('/welcome/folders', { replace: true });
         } else {
@@ -35,7 +38,9 @@ export function AuthCallbackPage() {
         if (!isMounted) return;
         // If error fetching accounts (or new user with zero accounts), default to connect step
         console.warn('Callback account check error:', err);
-        navigate('/welcome/connect', { replace: true });
+        const pendingCode = sessionStorage.getItem('relore_pending_code');
+        const connectTarget = pendingCode ? `/welcome/connect?code=${encodeURIComponent(pendingCode)}` : '/welcome/connect';
+        navigate(connectTarget, { replace: true });
       }
     }
 

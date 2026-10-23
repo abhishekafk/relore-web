@@ -121,10 +121,13 @@ export function ReelDetailLayer({
   const allCollections: CollectionItem[] = collectionsData?.collections || [];
   const entry = detailData?.entry;
 
+  const [collectionActionError, setCollectionActionError] = useState<string | null>(null);
+
   // Optimistic Mutation: Add to collection
   const addCollectionMutation = useMutation({
     mutationFn: async (collectionId: string) => {
       if (!vaultId) return;
+      setCollectionActionError(null);
       await api.addReelToCollection(collectionId, vaultId);
     },
     onSuccess: () => {
@@ -134,18 +137,25 @@ export function ReelDetailLayer({
       setIsAddCollectionOpen(false);
       setCollectionSearch('');
     },
+    onError: (err: unknown) => {
+      setCollectionActionError(err instanceof Error ? err.message : 'Failed to add to folder');
+    },
   });
 
   // Optimistic Mutation: Remove from collection
   const removeCollectionMutation = useMutation({
     mutationFn: async (collectionId: string) => {
       if (!vaultId) return;
+      setCollectionActionError(null);
       await api.removeReelFromCollection(collectionId, vaultId);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['vaultDetail', vaultId] });
       queryClient.invalidateQueries({ queryKey: ['vault'] });
       queryClient.invalidateQueries({ queryKey: ['collections'] });
+    },
+    onError: (err: unknown) => {
+      setCollectionActionError(err instanceof Error ? err.message : 'Failed to remove from folder');
     },
   });
 
@@ -383,6 +393,12 @@ export function ReelDetailLayer({
                   </button>
                 </div>
 
+                {collectionActionError && (
+                  <div className="p-2 bg-[#FFF0ED] border border-[#D9381E] rounded-lg text-xs font-bold text-[#D9381E]">
+                    {collectionActionError}
+                  </div>
+                )}
+
                 <div className="flex flex-wrap gap-2">
                   {entry.collections && entry.collections.length > 0 ? (
                     entry.collections.map((col) => {
@@ -397,8 +413,9 @@ export function ReelDetailLayer({
                           <button
                             type="button"
                             onClick={() => removeCollectionMutation.mutate(col.id)}
+                            disabled={removeCollectionMutation.isPending}
                             aria-label={`Remove from ${col.name}`}
-                            className="p-0.5 rounded-full hover:bg-black/10 cursor-pointer"
+                            className="p-0.5 rounded-full hover:bg-black/10 cursor-pointer disabled:opacity-50 transition-opacity"
                           >
                             <X className="w-3 h-3 text-ink" />
                           </button>
@@ -429,7 +446,8 @@ export function ReelDetailLayer({
                             key={col.id}
                             type="button"
                             onClick={() => addCollectionMutation.mutate(col.id)}
-                            className="w-full text-left px-2.5 py-1.5 rounded-md text-xs font-bold hover:bg-canvas flex items-center justify-between cursor-pointer"
+                            disabled={addCollectionMutation.isPending}
+                            className="w-full text-left px-2.5 py-1.5 rounded-md text-xs font-bold hover:bg-canvas flex items-center justify-between cursor-pointer disabled:opacity-50 transition-colors"
                           >
                             <span>{col.name}</span>
                             <Plus className="w-3 h-3 text-ink-muted" />

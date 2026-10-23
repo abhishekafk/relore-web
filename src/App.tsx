@@ -25,6 +25,13 @@ function RootRoute() {
   const { isAuthenticated, isLoading, user } = useAuth();
   const [searchParams] = useSearchParams();
   const showLanding = searchParams.get('landing') === 'true';
+  const codeParam = searchParams.get('code');
+
+  useEffect(() => {
+    if (codeParam) {
+      sessionStorage.setItem('relore_pending_code', codeParam.toUpperCase());
+    }
+  }, [codeParam]);
 
   if (isLoading) {
     return (
@@ -45,7 +52,8 @@ function RootRoute() {
 
   // If authenticated but not finished onboarding, direct to connect
   if (user?.user_metadata?.onboarded !== true) {
-    return <Navigate to="/welcome/connect" replace />;
+    const target = codeParam ? `/welcome/connect?code=${encodeURIComponent(codeParam)}` : '/welcome/connect';
+    return <Navigate to={target} replace />;
   }
 
   return <Navigate to="/app" replace />;
@@ -53,6 +61,14 @@ function RootRoute() {
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading } = useAuth();
+  const [searchParams] = useSearchParams();
+  const codeParam = searchParams.get('code');
+
+  useEffect(() => {
+    if (codeParam) {
+      sessionStorage.setItem('relore_pending_code', codeParam.toUpperCase());
+    }
+  }, [codeParam]);
 
   if (isLoading) {
     return (

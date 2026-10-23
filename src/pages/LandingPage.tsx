@@ -7,7 +7,6 @@ import { LandingShowcase } from '../components/landing/LandingShowcase';
 import { LandingHowItWorks } from '../components/landing/LandingHowItWorks';
 import { LandingAskLore } from '../components/landing/LandingAskLore';
 import { LandingCategories } from '../components/landing/LandingCategories';
-import { LandingTestimonials } from '../components/landing/LandingTestimonials';
 import { LandingFaq } from '../components/landing/LandingFaq';
 import { LandingCtaBanner } from '../components/landing/LandingCtaBanner';
 import { LandingFooter } from '../components/landing/LandingFooter';
@@ -23,8 +22,10 @@ export function LandingPage() {
       setIsLoading(true);
       setError(null);
       await signInWithGoogle();
+      const pendingCode = sessionStorage.getItem('relore_pending_code');
+      const target = pendingCode ? `/welcome/connect?code=${encodeURIComponent(pendingCode)}` : '/welcome/connect';
       if (localStorage.getItem('relore_mock_user')) {
-        navigate('/welcome/connect');
+        navigate(target);
       }
     } catch (err: unknown) {
       setIsLoading(false);
@@ -58,10 +59,7 @@ export function LandingPage() {
         {/* 5. Ask anything from your saved reels */}
         <LandingAskLore />
 
-        {/* 6. Loved by people who save everything */}
-        <LandingTestimonials />
-
-        {/* 7. Bottom CTA Banner */}
+        {/* 6. Bottom CTA Banner */}
         <LandingCtaBanner onSignIn={handleSignIn} isLoading={isLoading} />
 
         {/* 8. FAQ Section */}

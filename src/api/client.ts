@@ -288,9 +288,9 @@ export class ApiClient {
     collectionId: string,
     reelId: string
   ): Promise<GenericSuccessResponse> {
-    const data = await this.request(`/collections/${collectionId}/reels`, {
+    const data = await this.request(`/collections/${collectionId}/items`, {
       method: 'POST',
-      body: JSON.stringify({ reel_id: reelId }),
+      body: JSON.stringify({ vault_entry_id: reelId, reel_id: reelId }),
     });
     return GenericSuccessResponseSchema.parse(data);
   }
@@ -299,7 +299,7 @@ export class ApiClient {
     collectionId: string,
     reelId: string
   ): Promise<GenericSuccessResponse> {
-    const data = await this.request(`/collections/${collectionId}/reels/${reelId}`, {
+    const data = await this.request(`/collections/${collectionId}/items/${reelId}`, {
       method: 'DELETE',
     });
     return GenericSuccessResponseSchema.parse(data);

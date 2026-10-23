@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ExternalLink, CheckCircle2, RotateCcw, MessageSquare, AlertCircle } from 'lucide-react';
 import { Wordmark } from '../../components/ui/Wordmark';
 import { CodeChip } from '../../components/ui/CodeChip';
@@ -12,7 +12,10 @@ import { copy } from '../../copy/en';
 
 export function ConnectPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { signOut } = useAuth();
+
+  const codeFromUrl = searchParams.get('code') || sessionStorage.getItem('relore_pending_code') || '';
 
   const [code, setCode] = useState<string | null>(() => {
     return sessionStorage.getItem('relore_linking_code');
@@ -28,7 +31,7 @@ export function ConnectPage() {
   const [generateError, setGenerateError] = useState<string | null>(null);
 
   // Bot code redemption state
-  const [botCode, setBotCode] = useState('');
+  const [botCode, setBotCode] = useState(() => codeFromUrl.toUpperCase());
   const [isRedeeming, setIsRedeeming] = useState(false);
   const [redeemError, setRedeemError] = useState<string | null>(null);
   const [redeemSuccessMsg, setRedeemSuccessMsg] = useState<string | null>(null);
@@ -38,6 +41,37 @@ export function ConnectPage() {
   const [linkedHandle, setLinkedHandle] = useState<string | null>(null);
 
   const pollIntervalRef = useRef<number | null>(null);
+  const autoRedeemedRef = useRef(false);
+
+  // Auto-redeem code if supplied via direct link from Instagram button
+  useEffect(() => {
+    if (codeFromUrl && !isLinked && !autoRedeemedRef.current && codeFromUrl.trim().length >= 4) {
+      autoRedeemedRef.current = true;
+      const cleanCode = codeFromUrl.trim().toUpperCase();
+      setBotCode(cleanCode);
+      sessionStorage.removeItem('relore_pending_code');
+
+      setIsRedeeming(true);
+      setRedeemError(null);
+      api.redeemLinkingCode(cleanCode)
+        .then((res) => {
+          const count = res.swept_reels_count || 0;
+          setRedeemSuccessMsg(copy.onboarding.redeemSuccess(count));
+          setIsLinked(true);
+          setTimeout(() => {
+            navigate('/welcome/folders');
+          }, 2000);
+        })
+        .catch((err: unknown) => {
+          setRedeemError(
+            err instanceof Error ? err.message : "Couldn't redeem code automatically. Please check and try again below."
+          );
+        })
+        .finally(() => {
+          setIsRedeeming(false);
+        });
+    }
+  }, [codeFromUrl, isLinked, navigate]);
 
   // 1. Generate code manually or on refresh
   const fetchNewCode = async () => {
