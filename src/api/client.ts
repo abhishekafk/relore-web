@@ -59,7 +59,7 @@ export class ApiClient {
     this.baseUrl =
       baseUrl ||
       import.meta.env.VITE_API_URL ||
-      'https://content-pipeline-production-c701.up.railway.app';
+      'https://content-pipeline-l2wb.onrender.com';
     // Remove trailing slash if present
     this.baseUrl = this.baseUrl.replace(/\/+$/, '');
   }

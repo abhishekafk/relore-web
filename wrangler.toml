@@ -4,7 +4,7 @@ pages_build_output_dir = "dist"
 pages_build_command = "npm run build"
 
 [vars]
-VITE_API_URL = "https://content-pipeline-production-c701.up.railway.app"
+VITE_API_URL = "https://content-pipeline-l2wb.onrender.com"
 VITE_SUPABASE_URL = "https://zdloamijqkwjmfudnuqv.supabase.co"
 VITE_SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpkbG9hbWlqcWt3am1mdWRudXF2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg3MTg3MTEsImV4cCI6MjEwNDI5NDcxMX0.vzFbVjFKG_I3L_e0MHVSPPUiv6MIGIi9xMKuOLNGl0E"
 VITE_USE_MOCKS = "false"

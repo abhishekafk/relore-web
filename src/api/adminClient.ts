@@ -1,7 +1,7 @@
 const ADMIN_TOKEN_KEY = 'relore_admin_token';
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL ||
-  'https://content-pipeline-production-c701.up.railway.app';
+  'https://content-pipeline-l2wb.onrender.com';
 
 export interface AdminUser {
   id: string;
